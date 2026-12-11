@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoBalcão Pro — Orçamentos de Peças Auto por Matrícula</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f6f4ef;
+      color: #1c1917;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Estilo de matrícula automóvel (portuguesa e standard) */
+    .plate-badge {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      border: 2px solid #1c1917;
+      box-shadow: 0 2px 0 rgba(28, 25, 23, 0.14);
+      user-select: all;
+    }
+
+    .plate-yellow {
+      background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+      color: #1c1917;
+    }
+
+    .plate-white {
+      background: #ffffff;
+      color: #1c1917;
+    }
+
+    /* Impressão limpa de orçamento */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #d6d3d1 !important;
+      }
+    }
+
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BARRA SUPERIOR DE BALCÃO -->
+  <header class="no-print sticky top-0 z-30 bg-[#fbfaf7]/95 backdrop-blur border-b border-stone-200/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Marca / Voltar ao Dashboard -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700" aria-label="Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+
+        <button onclick="goHome()" class="flex items-center gap-2.5 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-base tracking-tight text-stone-900">AutoBalcão</span>
+              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-brand-100 text-brand-700">Pro</span>
+            </div>
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 hidden sm:block">Orçamentos por Matrícula</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Pesquisa Global (Matrícula, Cliente, Modelo, Referência, Peça) -->
+      <div class="relative flex-1 max-w-xl">
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            id="global-search"
+            type="text"
+            oninput="handleGlobalSearch(this.value)"
+            onfocus="handleGlobalSearch(this.value)"
+            placeholder="Pesquisar matrícula, referência OEM/concorrência, peça ou cliente..."
+            class="w-full pl-10 pr-16 py-2 rounded-xl bg-white border border-stone-200/90 text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition"
+          />
+          <kbd class="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-medium text-stone-400 bg-stone-100 border border-stone-200 rounded-md absolute right-2.5">
+            Ctrl K
+          </kbd>
+        </div>
+        <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl border border-stone-200 shadow-xl max-h-96 overflow-y-auto z-50"></div>
+      </div>
+
+      <!-- Ações Rápidas -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openCompanyModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition">
+          <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+          </svg>
+          Empresa
+        </button>
+
+        <div class="relative">
+          <button onclick="toggleBackupMenu()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition">
+            <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span class="hidden sm:inline">Backup</span>
+          </button>
+          <div id="backup-menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-stone-200 shadow-xl py-1.5 z-50 text-xs">
+            <button onclick="exportJSON(); toggleBackupMenu();" class="w-full px-4 py-2.5 hover:bg-stone-50 flex items-center gap-2.5 text-left text-stone-700">
+              <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+              Exportar Cópia (JSON)
+            </button>
+            <label class="w-full px-4 py-2.5 hover:bg-stone-50 flex items-center gap-2.5 text-left text-stone-700 cursor-pointer">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Importar Cópia (JSON)
+              <input type="file" accept=".json" onchange="importJSON(event); toggleBackupMenu();" class="hidden" />
+            </label>
+            <button onclick="exportCSV(); toggleBackupMenu();" class="w-full px-4 py-2.5 hover:bg-stone-50 flex items-center gap-2.5 text-left text-stone-700">
+              <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Exportar Excel (CSV)
+            </button>
+            <div class="border-t border-stone-100 my-1"></div>
+            <button onclick="clearDemoData(); toggleBackupMenu();" class="w-full px-4 py-2.5 hover:bg-red-50 text-red-700 flex items-center gap-2.5 text-left">
+              <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              Limpar Exemplos (Arrancar Limpo)
+            </button>
+          </div>
+        </div>
+
+        <button onclick="openVehicleModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+          <span>Nova viatura</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CORPO PRINCIPAL (SIDEBAR + ÁREA DE TRABALHO) -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+    <!-- Overlay Mobile -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="no-print hidden fixed inset-0 bg-stone-900/40 z-30 lg:hidden"></div>
+
+    <!-- BARRA LATERAL ESQUERDA -->
+    <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-72 shrink-0 bg-[#fbfaf7] lg:bg-transparent border-r border-stone-200/70 lg:border-r-0 p-4 lg:py-6 lg:pl-6 lg:pr-2 flex flex-col justify-between transition-transform -translate-x-full lg:translate-x-0 overflow-y-auto">
+      <div class="space-y-6">
+        <!-- Viaturas Recentes -->
+        <div>
+          <div class="flex items-center justify-between px-2 mb-2.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Viaturas Recentes</span>
+            <span id="sidebar-vehicle-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">0</span>
+          </div>
+          <div id="recent-vehicles-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Atalhos de Balcão -->
+        <div class="bg-white rounded-2xl p-3.5 border border-stone-200/70 shadow-2xs space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 px-1">Acesso Rápido</p>
+          <button onclick="goHome(); closeMobileSidebar();" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+            <span class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+              Dashboard & Notas
+            </span>
+            <span class="text-[10px] text-stone-400">Início</span>
+          </button>
+          <button onclick="openVehicleModal(); closeMobileSidebar();" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+            <span class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Registar Matrícula
+            </span>
+            <span class="text-[10px] text-stone-400">+</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rodapé Sidebar: Estado de Gravação -->
+      <div class="mt-6 pt-4 border-t border-stone-200/70 space-y-2">
+        <div id="sync-status-card" class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-3 flex items-start gap-2.5">
+          <svg id="sync-status-icon" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <div class="min-w-0">
+            <p id="sync-status-title" class="text-xs font-bold text-emerald-900">Sincronização ativa</p>
+            <p id="sync-status-desc" class="text-[11px] text-emerald-700/90 leading-snug break-all">A ligar à nuvem...</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL DINÂMICA -->
+    <main id="main-content" class="flex-1 min-w-0 p-4 sm:p-6 lg:pl-4"></main>
+  </div>
+
+  <!-- ÁREA DEDICADA PARA IMPRESSÃO -->
+  <div id="print-area" class="print-only p-8 max-w-4xl mx-auto"></div>
+
+  <!-- MODAL: NOVA / EDITAR VIATURA -->
+  <div id="vehicle-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h3 id="vehicle-modal-title" class="text-lg font-extrabold text-stone-900">Registar Nova Viatura</h3>
+          <p class="text-xs text-stone-500">Organize o histórico de peças e orçamentos pela matrícula</p>
+        </div>
+        <button onclick="closeVehicleModal()" class="p-2 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="vehicle-form" onsubmit="saveVehicle(event)" class="p-6 space-y-4">
+        <input type="hidden" id="vehicle-edit-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Matrícula *</label>
+            <input
+              id="v-plate"
+              type="text"
+              required
+              oninput="formatPlateInput(this)"
+              placeholder="AA-00-AA"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-extrabold uppercase tracking-wider text-base focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Cor da Placa</label>
+            <select id="v-plate-color" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-medium bg-white focus:border-brand-500 outline-none">
+              <option value="white" selected>Branca (Predefinida)</option>
+              <option value="yellow">Amarela</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Marca *</label>
+            <input id="v-make" type="text" required placeholder="Ex: BMW, VW, Peugeot" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Modelo</label>
+            <input id="v-model" type="text" placeholder="Ex: X1 18d, Golf VII" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Ano</label>
+            <input id="v-year" type="text" placeholder="Ex: 2018" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Nº de Chassis / VIN</label>
+          <input id="v-vin" type="text" oninput="this.value = this.value.toUpperCase()" placeholder="Ex: WBAJH110705N21279" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm font-mono uppercase focus:border-brand-500 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Cliente / Oficina *</label>
+            <input id="v-client" type="text" required placeholder="Nome do cliente ou oficina" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Telemóvel</label>
+            <input id="v-phone" type="text" placeholder="Ex: 912 345 678" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-stone-100">
+          <button type="button" onclick="closeVehicleModal()" class="px-4 py-2.5 rounded-xl border border-stone-200 text-sm font-semibold text-stone-600 hover:bg-stone-50">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm">
+            Guardar Viatura
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DADOS DA EMPRESA (CABEÇALHO IMPRESSÃO / PARTILHA) -->
+  <div id="company-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-stone-900">Dados da Empresa</h3>
+          <p class="text-xs text-stone-500">Aparecem nos orçamentos impressos e resumos</p>
+        </div>
+        <button onclick="closeCompanyModal()" class="p-2 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveCompany(event)" class="p-6 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Nome da Loja / Oficina</label>
+          <input id="c-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">NIF</label>
+            <input id="c-nif" type="text" placeholder="Ex: 509123456" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Telefone / WhatsApp</label>
+            <input id="c-phone" type="text" placeholder="Ex: 910 000 000" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Morada / Localidade</label>
+          <input id="c-address" type="text" placeholder="Rua, Código Postal, Localidade" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t border-stone-100">
+          <button type="button" onclick="closeCompanyModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO PERSONALIZADA (SEM alert/confirm) -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <h3 id="confirm-title" class="text-base font-extrabold text-stone-900">Confirmar ação</h3>
+      <p id="confirm-message" class="text-xs text-stone-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50">Cancelar</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // 1. ESTADO INICIAL E PERSISTÊNCIA (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'autobalcao_pro_state_v1';
+
+    const DEFAULT_STATE = {
+      company: {
+        name: 'AutoBalcão — Peças & Orçamentos',
+        nif: '',
+        phone: '',
+        address: ''
+      },
+      hideMargins: false,
+      notes: [
+        { id: 'n1', text: 'Confirmar preço do kit de embraiagem (19-HT-42) com fornecedor antes das 17h', done: false, createdAt: 'Hoje' },
+        { id: 'n2', text: 'Cliente da matrícula 44-JL-85 passa amanhã de manhã para aprovar travões', done: false, createdAt: 'Hoje' }
+      ],
+      vehicles: [
+        {
+          id: 'veh-bmw-x1',
+          plate: '20-XM-84',
+          plateColor: 'white',
+          make: 'BMW',
+          model: 'X1',
+          year: '2017',
+          vin: 'WBAJH110705N21279',
+          client: 'JC',
+          phone: '',
+          updatedAt: '2026-12-11',
+          quotes: [
+            {
+              id: 'q-2026-001',
+              number: 'ORC-2026-001',
+              date: '2026-12-11',
+              status: 'Parcialmente Aprovado',
+              vatIncluded: false,
+              depositPaid: 0,
+              notes: 'Opções OEM e concorrência VF com entrega em 1 dia.',
+              items: [
+                { id: 'i1', name: 'MOTOR VENTILADOR', ref: '641119297752', supplier: 'OEM', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 193.84, costPrice: 193.84, adjustType: 'desc', adjustValue: 0, acceptedStatus: 'Não aceite' },
+                { id: 'i2', name: 'MOTOR VENTILADOR', ref: '994327', supplier: 'VF', delivery: '1 DIA', qty: 1, unitPrice: 110.25, costPrice: 52.50, adjustType: 'marg', adjustValue: 11, acceptedStatus: 'Aceite' },
+                { id: 'i3', name: 'MOTOR VENTILADOR', ref: 'EWNBM009', supplier: 'VF', delivery: '1 DIA', qty: 1, unitPrice: 84.00, costPrice: 40.00, adjustType: 'marg', adjustValue: 11, acceptedStatus: 'Não aceite' },
+                { id: 'i4', name: 'RESISTENCIA', ref: '641117952061', supplier: 'OEM', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 125.56, costPrice: 125.56, adjustType: 'desc', adjustValue: 0, acceptedStatus: 'Não aceite' },
+                { id: 'i5', name: 'RESISTENCIA', ref: '0917709', supplier: 'VF', delivery: '1 DIA', qty: 1, unitPrice: 115.50, costPrice: 55.00, adjustType: 'marg', adjustValue: 11, acceptedStatus: 'Não aceite' },
+                { id: 'i6', name: 'RESISTENCIA', ref: '667331', supplier: 'VF', delivery: '1 DIA', qty: 1, unitPrice: 98.70, costPrice: 47.00, adjustType: 'marg', adjustValue: 11, acceptedStatus: 'Aceite' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'veh-vw-golf',
+          plate: '36-FP-74',
+          plateColor: 'white',
+          make: 'VW',
+          model: 'GOLF',
+          year: '2016',
+          vin: 'WVWZZZ1KZ8M265003',
+          client: 'JC',
+          phone: '',
+          updatedAt: '2026-12-11',
+          quotes: [
+            {
+              id: 'q-2026-004',
+              number: 'ORC-2026-004',
+              date: '2026-12-11',
+              status: 'Pendente',
+              vatIncluded: false,
+              depositPaid: 0,
+              notes: 'Pack completo de filtros para revisão.',
+              items: [
+                { id: 'g1', name: 'FILTRO AR', ref: '1987429404', supplier: 'Bosch', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 13.76, costPrice: 21.50, adjustType: 'desc', adjustValue: 36, acceptedStatus: 'Pendente' },
+                { id: 'g2', name: 'FILTRO OLEO', ref: '1457429192', supplier: 'Bosch', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 7.42, costPrice: 11.60, adjustType: 'desc', adjustValue: 36, acceptedStatus: 'Pendente' },
+                { id: 'g3', name: 'FILTRO HABITACULO', ref: '1987432097', supplier: 'Bosch', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 9.11, costPrice: 14.35, adjustType: 'desc', adjustValue: 36, acceptedStatus: 'Pendente' },
+                { id: 'g4', name: 'FILTRO COMBUSTIVEL', ref: '1457070013', supplier: 'Bosch', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 22.27, costPrice: 34.80, adjustType: 'desc', adjustValue: 36, acceptedStatus: 'Pendente' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'veh-peugeot',
+          plate: 'CJ-13-EM',
+          plateColor: 'white',
+          make: 'PEUGEOT',
+          model: '308',
+          year: '2019',
+          vin: '',
+          client: 'JC',
+          phone: '',
+          updatedAt: '2026-12-11',
+          quotes: [
+            {
+              id: 'q-2026-003',
+              number: 'ORC-2026-003',
+              date: '2026-12-11',
+              status: 'Aprovado',
+              vatIncluded: false,
+              depositPaid: 50,
+              notes: 'Peça original PSA.',
+              items: [
+                { id: 'p1', name: 'INJECTOR ADBLUE', ref: '9873022180', supplier: 'OEM', delivery: 'Hoje', qty: 1, unitPrice: 132.98, costPrice: 95.00, adjustType: 'marg', adjustValue: 40, acceptedStatus: 'Aceite' }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentView = 'dashboard'; // 'dashboard' | 'vehicle'
+    let selectedVehicleId = null;
+    let selectedQuoteId = null;
+    let isEditingQuote = false;
+    let draftQuote = null;
+    let quoteFilter = 'all'; // 'all' | 'pending' | 'approved'
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const fresh = structuredClone(DEFAULT_STATE);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          company: { ...DEFAULT_STATE.company, ...(parsed.company || {}) },
+          hideMargins: Boolean(parsed.hideMargins),
+          notes: Array.isArray(parsed.notes) ? parsed.notes : [...DEFAULT_STATE.notes],
+          vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : [...DEFAULT_STATE.vehicles]
+        };
+      } catch (err) {
+        console.error('Erro ao carregar dados:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Erro ao guardar dados:', err);
+        showToast('Aviso: não foi possível guardar no armazenamento local.');
+      }
+    }
+
+    // =========================================================================
+    // 2. MOTOR DE CÁLCULO (SOMA APENAS O QUE ESTÁ ACEITE QUANDO EXISTEM ACEITES)
+    // =========================================================================
+    function getItemLineTotal(item) {
+      const qty = Math.max(0, Number(item.qty) || 0);
+      const unit = Math.max(0, Number(item.unitPrice) || 0);
+      return Number((qty * unit).toFixed(2));
+    }
+
+    function calculateQuoteTotals(quote) {
+      const items = Array.isArray(quote.items) ? quote.items : [];
+      const acceptedItems = items.filter(i => i.acceptedStatus === 'Aceite');
+      const hasAccepted = acceptedItems.length > 0;
+
+      // Se houver pelo menos uma linha "Aceite", só soma as linhas "Aceite".
+      // Caso contrário (orçamento todo Pendente ou todo Não aceite), mostra o valor de referência das linhas ativas.
+      const activeList = hasAccepted
+        ? acceptedItems
+        : items.filter(i => i.acceptedStatus !== 'Não aceite');
+
+      const activeRawSum = activeList.reduce((acc, item) => acc + getItemLineTotal(item), 0);
+      const allOptionsRawSum = items.reduce((acc, item) => acc + getItemLineTotal(item), 0);
+
+      let netSubtotal, vatAmount, grandTotal, allOptionsGrandTotal;
+      if (quote.vatIncluded) {
+        grandTotal = activeRawSum;
+        netSubtotal = activeRawSum / 1.23;
+        vatAmount = grandTotal - netSubtotal;
+        allOptionsGrandTotal = allOptionsRawSum;
+      } else {
+        netSubtotal = activeRawSum;
+        vatAmount = activeRawSum * 0.23;
+        grandTotal = activeRawSum + vatAmount;
+        allOptionsGrandTotal = allOptionsRawSum * 1.23;
+      }
+
+      const depositPaid = Math.max(0, Number(quote.depositPaid) || 0);
+      const balanceDue = Math.max(0, grandTotal - depositPaid);
+
+      let realProfit = 0;
+      activeList.forEach(item => {
+        const qty = Number(item.qty) || 0;
+        const unit = Number(item.unitPrice) || 0;
+        const cost = Number(item.costPrice) || 0;
+        const unitNet = quote.vatIncluded ? (unit / 1.23) : unit;
+        if (cost > 0) {
+          realProfit += qty * (unitNet - cost);
+        }
+      });
+
+      return {
+        hasAccepted,
+        acceptedCount: acceptedItems.length,
+        totalCount: items.length,
+        netSubtotal,
+        vatAmount,
+        grandTotal,
+        allOptionsGrandTotal,
+        depositPaid,
+        balanceDue,
+        profit: realProfit
+      };
+    }
+
+    function syncQuoteOverallStatus(quote) {
+      const items = Array.isArray(quote.items) ? quote.items : [];
+      if (items.length === 0) {
+        quote.status = 'Pendente';
+        return;
+      }
+      const acceptedCount = items.filter(i => i.acceptedStatus === 'Aceite').length;
+      const rejectedCount = items.filter(i => i.acceptedStatus === 'Não aceite').length;
+
+      if (acceptedCount === 0) {
+        if (rejectedCount === items.length) {
+          quote.status = 'Recusado';
+        } else if (quote.status === 'Aprovado' || quote.status === 'Parcialmente Aprovado') {
+          quote.status = 'Pendente';
+        }
+      } else if (acceptedCount === items.length) {
+        quote.status = 'Aprovado';
+      } else {
+        quote.status = 'Parcialmente Aprovado';
+      }
+    }
+
+    function toggleItemAcceptedStatus(vehicleId, quoteId, itemId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+      const quote = (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!quote) return;
+      const item = (quote.items || []).find(i => i.id === itemId);
+      if (!item) return;
+
+      const cycle = ['Pendente', 'Aceite', 'Não aceite'];
+      const currentIdx = cycle.indexOf(item.acceptedStatus || 'Pendente');
+      item.acceptedStatus = cycle[(currentIdx + 1) % cycle.length];
+
+      syncQuoteOverallStatus(quote);
+      vehicle.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      renderAll();
+
+      const msg = item.acceptedStatus === 'Aceite'
+        ? `✓ "${item.name}" marcada como ACEITE e somada ao total.`
+        : item.acceptedStatus === 'Não aceite'
+          ? `✕ "${item.name}" marcada como NÃO ACEITE (removida da soma).`
+          : `• "${item.name}" voltou a PENDENTE.`;
+      showToast(msg);
+    }
+
+    function setAllItemsStatus(vehicleId, quoteId, newStatus) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+      const quote = (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!quote) return;
+
+      (quote.items || []).forEach(item => {
+        item.acceptedStatus = newStatus;
+      });
+      syncQuoteOverallStatus(quote);
+      vehicle.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      renderAll();
+      showToast(newStatus === 'Aceite'
+        ? 'Todas as linhas marcadas como ACEITE.'
+        : 'Seleção por linha reposta para PENDENTE.');
+    }
+
+    function quickSetQuoteStatus(vehicleId, quoteId, newStatus) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+      const quote = (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!quote) return;
+
+      quote.status = newStatus;
+      if (newStatus === 'Aprovado') {
+        const hasAnyAccepted = (quote.items || []).some(i => i.acceptedStatus === 'Aceite');
+        if (!hasAnyAccepted && (quote.items || []).length > 0) {
+          quote.items.forEach(i => {
+            if (i.acceptedStatus !== 'Não aceite') i.acceptedStatus = 'Aceite';
+          });
+        }
+      }
+      vehicle.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      renderAll();
+      showToast(`Orçamento ${quote.number} marcado como ${newStatus}.`);
+    }
+
+    function updateQuoteDeposit(vehicleId, quoteId, rawVal) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+      const quote = (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!quote) return;
+
+      const parsed = Math.max(0, parseFloat(rawVal) || 0);
+      quote.depositPaid = Number(parsed.toFixed(2));
+      vehicle.updatedAt = new Date().toISOString().slice(0, 10);
+      saveState();
+      renderMain();
+    }
+
+    function clearDemoData() {
+      customConfirm(
+        'Limpar Dados de Exemplo',
+        'Isto vai apagar as viaturas e orçamentos de demonstração para começares com a base limpa. Manténs os dados da empresa e notas. Continuar?',
+        () => {
+          state.vehicles = [];
+          selectedVehicleId = null;
+          selectedQuoteId = null;
+          isEditingQuote = false;
+          draftQuote = null;
+          saveState();
+          goHome();
+          showToast('Base limpa! Pronto para registar a primeira viatura.');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 3. NAVEGAÇÃO, SIDEBAR, NOTIFICAÇÕES E CONFIRMAÇÕES
+    // =========================================================================
+    function goHome() {
+      currentView = 'dashboard';
+      selectedVehicleId = null;
+      selectedQuoteId = null;
+      isEditingQuote = false;
+      draftQuote = null;
+      renderAll();
+    }
+
+    function selectVehicle(vehicleId, quoteId = null) {
+      const veh = state.vehicles.find(v => v.id === vehicleId);
+      if (!veh) return;
+      currentView = 'vehicle';
+      selectedVehicleId = vehicleId;
+      isEditingQuote = false;
+      draftQuote = null;
+      selectedQuoteId = quoteId || (veh.quotes && veh.quotes[0] ? veh.quotes[0].id : null);
+      renderAll();
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobile-sidebar-backdrop');
+      const isClosed = sb.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function closeMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobile-sidebar-backdrop');
+      sb.classList.add('-translate-x-full');
+      bd.classList.add('hidden');
+    }
+
+    function toggleBackupMenu() {
+      document.getElementById('backup-menu').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-400 shrink-0"></span><span>${escapeHtml(msg)}</span>`;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function customConfirm(title, message, onOk) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onOk();
+      };
+    }
+
+    // =========================================================================
+    // 4. RENDERIZAÇÃO DO SIDEBAR E DASHBOARD
+    // =========================================================================
+    function renderSidebar() {
+      const listEl = document.getElementById('recent-vehicles-list');
+      const countEl = document.getElementById('sidebar-vehicle-count');
+      countEl.textContent = String(state.vehicles.length);
+
+      if (state.vehicles.length === 0) {
+        listEl.innerHTML = `<p class="px-2 py-4 text-xs text-stone-400">Nenhuma viatura registada.</p>`;
+        return;
+      }
+
+      const sorted = [...state.vehicles].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+      listEl.innerHTML = sorted.map(v => {
+        const isActive = currentView === 'vehicle' && selectedVehicleId === v.id;
+        const qCount = (v.quotes || []).length;
+        return `
+          <button onclick="selectVehicle('${v.id}'); closeMobileSidebar();" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-left transition ${
+            isActive
+              ? 'bg-brand-50/90 border-brand-200 shadow-2xs'
+              : 'bg-white/70 hover:bg-white border-stone-200/60'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderPlateBadge(v.plate, v.plateColor, 'xs')}
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-stone-800 truncate">${escapeHtml(v.make)}</p>
+                <p class="text-[10px] text-stone-400 truncate">${escapeHtml(v.model || v.client || '')}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 shrink-0">${qCount}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderDashboard() {
+      const allQuotes = [];
+      state.vehicles.forEach(v => {
+        (v.quotes || []).forEach(q => {
+          const totals = calculateQuoteTotals(q);
+          allQuotes.push({ vehicle: v, quote: q, totals });
+        });
+      });
+
+      const pendingList = allQuotes.filter(x => x.quote.status === 'Pendente' || x.quote.status === 'Parcialmente Aprovado');
+      const pendingValue = pendingList.reduce((sum, x) => sum + x.totals.grandTotal, 0);
+
+      const approvedList = allQuotes.filter(x => x.quote.status === 'Aprovado' || x.quote.status === 'Parcialmente Aprovado');
+      const approvedValue = approvedList.reduce((sum, x) => sum + x.totals.grandTotal, 0);
+
+      const totalProfit = allQuotes.reduce((sum, x) => sum + x.totals.profit, 0);
+
+      // Entregas previstas de peças aprovadas / em aberto
+      const deliveries = [];
+      allQuotes.forEach(({ vehicle, quote }) => {
+        if (quote.status === 'Recusado') return;
+        const hasAccepted = (quote.items || []).some(i => i.acceptedStatus === 'Aceite');
+        (quote.items || []).forEach(item => {
+          const isRelevant = hasAccepted ? item.acceptedStatus === 'Aceite' : item.acceptedStatus !== 'Não aceite';
+          if (isRelevant && (item.delivery || item.supplier)) {
+            deliveries.push({
+              vehicleId: vehicle.id,
+              plate: vehicle.plate,
+              make: vehicle.make,
+              quoteNumber: quote.number,
+              itemName: item.name,
+              ref: item.ref,
+              supplier: item.supplier,
+              delivery: item.delivery || 'A confirmar',
+              accepted: item.acceptedStatus === 'Aceite'
+            });
+          }
+        });
+      });
+
+      return `
+        <div class="space-y-6">
+          <!-- Cabeçalho do Dashboard -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-2xs">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Balcão de Peças Auto</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 mt-0.5">
+                Menos papéis. <span class="text-brand-600">Mais controlo.</span>
+              </h1>
+              <p class="text-xs sm:text-sm text-stone-500 mt-1">
+                Pesquise pela matrícula, aprove peça a peça o que o cliente aceitou e acompanhe as notas rápidas do balcão.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="toggleHideMargins()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-xs font-bold text-stone-700 transition" title="Esconder ou mostrar margem interna">
+                ${state.hideMargins ? '👁 Mostrar Margem' : '🙈 Ocultar Margem'}
+              </button>
+              <button onclick="openVehicleModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                + Registar viatura
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Cartões de Métricas -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Em Aberto / Pendentes</p>
+              <p class="text-2xl font-extrabold text-stone-900 mt-1.5">${formatCurrency(pendingValue)}</p>
+              <p class="text-xs text-amber-700 font-semibold mt-1">${pendingList.length} orçamento(s) a aguardar</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Valor Aceite / Adjudicado</p>
+              <p class="text-2xl font-extrabold text-emerald-700 mt-1.5">${formatCurrency(approvedValue)}</p>
+              <p class="text-xs text-stone-500 mt-1">Soma apenas o aprovado</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Viaturas Registadas</p>
+              <p class="text-2xl font-extrabold text-stone-900 mt-1.5">${state.vehicles.length}</p>
+              <p class="text-xs text-stone-500 mt-1">${allQuotes.length} orçamento(s) no histórico</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Margem Estimada (Interno)</p>
+              <p class="text-2xl font-extrabold text-brand-600 mt-1.5">${state.hideMargins ? '•••' : formatCurrency(totalProfit)}</p>
+              <p class="text-xs text-stone-400 mt-1">${state.hideMargins ? 'Oculto ao balcão' : 'Calculado sobre linhas c/ custo'}</p>
+            </div>
+          </div>
+
+          <!-- Grelha Principal: Radar de Pendentes + Notas Rápidas -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <!-- Radar de Orçamentos (7 cols) -->
+            <div class="xl:col-span-7 bg-white rounded-3xl border border-stone-200/80 shadow-2xs overflow-hidden flex flex-col">
+              <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Follow-up de Balcão</span>
+                  <h2 class="font-bold text-base text-stone-900">Orçamentos Pendentes ou Parciais</h2>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${pendingList.length}</span>
+              </div>
+
+              ${pendingList.length === 0 ? `
+                <div class="p-10 text-center text-xs text-stone-400">
+                  Não existem orçamentos pendentes de resposta neste momento.
+                </div>
+              ` : `
+                <div class="divide-y divide-stone-100">
+                  ${pendingList.map(({ vehicle, quote, totals }) => {
+                    const summaryNames = (quote.items || []).slice(0, 3).map(i => i.name).join(' · ');
+                    return `
+                      <div class="p-4 hover:bg-stone-50/80 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div onclick="selectVehicle('${vehicle.id}', '${quote.id}')" class="cursor-pointer space-y-1 min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            ${renderPlateBadge(vehicle.plate, vehicle.plateColor, 'xs')}
+                            <span class="font-bold text-sm text-stone-900">${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model || '')}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${statusBadgeClass(quote.status)}">${escapeHtml(quote.status)}</span>
+                          </div>
+                          <p class="text-xs text-stone-500 truncate">${escapeHtml(quote.number)} · ${escapeHtml(summaryNames || 'Sem peças')}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                          <div class="text-left sm:text-right">
+                            <p class="text-sm font-extrabold text-stone-900">${formatCurrency(totals.grandTotal)}</p>
+                            <p class="text-[10px] text-stone-400">${totals.hasAccepted ? `${totals.acceptedCount}/${totals.totalCount} aceites` : formatDatePT(quote.date)}</p>
+                          </div>
+                          <div class="flex items-center gap-1">
+                            <button onclick="quickSetQuoteStatus('${vehicle.id}', '${quote.id}', 'Aprovado')" title="Marcar como Aprovado" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
+                              ✓
+                            </button>
+                            <button onclick="quickSetQuoteStatus('${vehicle.id}', '${quote.id}', 'Recusado')" title="Marcar como Recusado" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Bloco de Notas Rápidas (5 cols) -->
+            <div class="xl:col-span-5 bg-white rounded-3xl border border-stone-200/80 shadow-2xs overflow-hidden flex flex-col">
+              <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Recados do Telefone</span>
+                  <h2 class="font-bold text-base text-stone-900">Notas Rápidas de Balcão</h2>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-stone-100 text-stone-700">${state.notes.filter(n => !n.done).length} ativas</span>
+              </div>
+
+              <form onsubmit="addQuickNote(event)" class="p-4 border-b border-stone-100 flex gap-2">
+                <input
+                  id="quick-note-input"
+                  type="text"
+                  placeholder="Ex: Ligar fornecedor peças travões / cliente passa às 16h..."
+                  class="flex-1 px-3.5 py-2 rounded-xl border border-stone-300 text-xs focus:border-brand-500 outline-none"
+                />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold shrink-0 transition">
+                  Adicionar
+                </button>
+              </form>
+
+              <div class="p-3 space-y-2 max-h-80 overflow-y-auto flex-1">
+                ${state.notes.length === 0 ? `
+                  <p class="text-center py-8 text-xs text-stone-400">Sem notas rápidas. Escreve um recado acima.</p>
+                ` : state.notes.map(note => `
+                  <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl border ${note.done ? 'bg-stone-50/60 border-stone-100 opacity-65' : 'bg-amber-50/40 border-amber-200/60'}">
+                    <button onclick="toggleNoteDone('${note.id}')" class="flex items-start gap-2.5 text-left flex-1 min-w-0">
+                      <span class="mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${note.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-400 bg-white'}">
+                        ${note.done ? '✓' : ''}
+                      </span>
+                      <span class="text-xs leading-snug break-words ${note.done ? 'line-through text-stone-400' : 'text-stone-800 font-medium'}">${escapeHtml(note.text)}</span>
+                    </button>
+                    <button onclick="deleteNote('${note.id}')" class="text-stone-400 hover:text-red-600 p-1 text-xs" title="Apagar nota">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Radar de Prazos de Entrega / Peças -->
+          <div class="bg-white rounded-3xl border border-stone-200/80 shadow-2xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Logística</span>
+                <h2 class="font-bold text-base text-stone-900">Previsões de Entrega & Fornecedores</h2>
+              </div>
+              <span class="text-xs text-stone-400">${deliveries.length} linha(s)</span>
+            </div>
+            ${deliveries.length === 0 ? `
+              <div class="p-6 text-center text-xs text-stone-400">Sem previsões de entrega registadas.</div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 p-4">
+                ${deliveries.slice(0, 6).map(d => `
+                  <div onclick="selectVehicle('${d.vehicleId}')" class="cursor-pointer p-3.5 rounded-2xl border ${d.accepted ? 'border-emerald-200 bg-emerald-50/30' : 'border-stone-200/70 bg-stone-50/50'} hover:bg-white transition space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-stone-900">${escapeHtml(d.plate)} · ${escapeHtml(d.make)}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${d.accepted ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200/80 text-stone-700'}">${escapeHtml(d.delivery)}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-stone-700 truncate">${escapeHtml(d.itemName)} ${d.ref ? `<span class="font-mono text-[11px] text-stone-400">${escapeHtml(d.ref)}</span>` : ''}</p>
+                    <p class="text-[11px] text-stone-400">${escapeHtml(d.quoteNumber)} ${d.supplier ? `· Forn: ${escapeHtml(d.supplier)}` : ''}</p>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function addQuickNote(e) {
+      e.preventDefault();
+      const input = document.getElementById('quick-note-input');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      state.notes.unshift({
+        id: 'note-' + Date.now(),
+        text,
+        done: false,
+        createdAt: new Date().toLocaleDateString('pt-PT')
+      });
+      input.value = '';
+      saveState();
+      renderMain();
+      showToast('Nota rápida adicionada.');
+    }
+
+    function toggleNoteDone(id) {
+      const n = state.notes.find(x => x.id === id);
+      if (!n) return;
+      n.done = !n.done;
+      saveState();
+      renderMain();
+    }
+
+    function deleteNote(id) {
+      state.notes = state.notes.filter(x => x.id !== id);
+      saveState();
+      renderMain();
+    }
+
+    function toggleHideMargins() {
+      state.hideMargins = !state.hideMargins;
+      saveState();
+      renderMain();
+    }
+
+    // =========================================================================
+    // 5. FICHA DA VIATURA, APROVAÇÃO POR LINHA E EDITOR DE ORÇAMENTO
+    // =========================================================================
+    function renderVehicleView() {
+      const vehicle = state.vehicles.find(v => v.id === selectedVehicleId);
+      if (!vehicle) {
+        goHome();
+        return '';
+      }
+
+      const quotes = vehicle.quotes || [];
+      const filteredQuotes = quotes.filter(q => {
+        if (quoteFilter === 'pending') return q.status === 'Pendente' || q.status === 'Parcialmente Aprovado';
+        if (quoteFilter === 'approved') return q.status === 'Aprovado' || q.status === 'Parcialmente Aprovado';
+        return true;
+      });
+
+      let activeQuote = filteredQuotes.find(q => q.id === selectedQuoteId)
+        || quotes.find(q => q.id === selectedQuoteId)
+        || filteredQuotes[0]
+        || quotes[0]
+        || null;
+
+      if (activeQuote && !selectedQuoteId) selectedQuoteId = activeQuote.id;
+
+      return `
+        <div class="space-y-5">
+          <!-- Cabeçalho da Ficha da Viatura -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-2xs space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Ficha da Viatura</span>
+                <div class="flex items-baseline gap-2.5 flex-wrap mt-0.5">
+                  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900">${escapeHtml(vehicle.make)}</h1>
+                  ${vehicle.model ? `<span class="text-xl sm:text-2xl font-bold text-brand-600">${escapeHtml(vehicle.model)}</span>` : ''}
+                </div>
+                <p class="text-xs text-stone-400 mt-1">Última atualização: ${formatDatePT(vehicle.updatedAt)}</p>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openVehicleModal('${vehicle.id}')" class="px-3.5 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-bold text-stone-700 transition">
+                  ✎ Editar ficha
+                </button>
+                <button onclick="startNewQuote('${vehicle.id}')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+                  + Novo orçamento
+                </button>
+                <button onclick="deleteVehicle('${vehicle.id}')" class="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-xs font-bold text-red-700 transition">
+                  🗑 Eliminar viatura
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra de Dados da Viatura -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-4 border-t border-stone-100 items-center">
+              <div class="col-span-2 sm:col-span-1">
+                ${renderPlateBadge(vehicle.plate, vehicle.plateColor, 'md')}
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Cliente</p>
+                <p class="text-sm font-bold text-stone-800 mt-0.5">${escapeHtml(vehicle.client || 'Não indicado')}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Telemóvel</p>
+                <p class="text-sm font-semibold text-stone-700 mt-0.5">${escapeHtml(vehicle.phone || 'Não indicado')}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Ano</p>
+                <p class="text-sm font-semibold text-stone-700 mt-0.5">${escapeHtml(vehicle.year || '—')}</p>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Chassis / VIN</p>
+                <p class="text-xs font-mono font-bold text-stone-800 mt-0.5 break-all">${escapeHtml(vehicle.vin || 'Não indicado')}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Corpo: Histórico (Esquerda) + Detalhe ou Editor de Orçamento (Direita) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Coluna Esquerda (4 cols): Histórico -->
+            <div class="lg:col-span-4 bg-white rounded-3xl border border-stone-200/80 shadow-2xs overflow-hidden">
+              <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Arquivo da Viatura</span>
+                  <div class="flex items-center gap-2">
+                    <h2 class="font-bold text-base text-stone-900">Histórico de orçamentos</h2>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">${quotes.length}</span>
+                  </div>
+                </div>
+                <button onclick="startNewQuote('${vehicle.id}')" class="px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-bold text-stone-700 transition">
+                  + Novo
+                </button>
+              </div>
+
+              ${quotes.length > 0 ? `
+                <div class="px-3 pt-3 flex items-center gap-1.5 flex-wrap">
+                  <button type="button" onclick="quoteFilter = 'all'; renderMain();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${quoteFilter === 'all' ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}">Todos (${quotes.length})</button>
+                  <button type="button" onclick="quoteFilter = 'pending'; renderMain();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${quoteFilter === 'pending' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">Em aberto</button>
+                  <button type="button" onclick="quoteFilter = 'approved'; renderMain();" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${quoteFilter === 'approved' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">Aprovados</button>
+                </div>
+              ` : ''}
+
+              ${filteredQuotes.length === 0 ? `
+                <div class="p-8 text-center space-y-3">
+                  <p class="text-xs text-stone-500">${quotes.length === 0 ? 'Ainda não existem orçamentos para esta matrícula.' : 'Nenhum orçamento corresponde a este filtro.'}</p>
+                  <button onclick="startNewQuote('${vehicle.id}')" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Criar 1º Orçamento</button>
+                </div>
+              ` : `
+                <div class="p-3 space-y-2">
+                  ${filteredQuotes.map(q => {
+                    const totals = calculateQuoteTotals(q);
+                    const isSelected = activeQuote && activeQuote.id === q.id && !isEditingQuote;
+                    const names = (q.items || []).map(i => i.name).filter(Boolean).join(' · ') || 'Sem itens';
+                    return `
+                      <button onclick="selectQuote('${q.id}')" class="w-full p-3.5 rounded-2xl border text-left transition ${
+                        isSelected
+                          ? 'bg-brand-50/70 border-brand-300 shadow-2xs'
+                          : 'bg-stone-50/50 hover:bg-stone-50 border-stone-200/70'
+                      }">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[11px] font-extrabold tracking-wide text-stone-500">${escapeHtml(q.number)}</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${statusBadgeClass(q.status)}">${escapeHtml(q.status)}</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-stone-900 mt-1 truncate">${escapeHtml(names)}</p>
+                        <div class="flex items-center justify-between mt-2 text-xs">
+                          <span class="text-[11px] text-stone-400">${formatDatePT(q.date)}</span>
+                          <span class="font-extrabold text-stone-900">${formatCurrency(totals.grandTotal)}</span>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Coluna Direita (8 cols): Editor ou Resumo do Orçamento -->
+            <div class="lg:col-span-8">
+              ${isEditingQuote && draftQuote
+                ? renderQuoteEditor(vehicle, draftQuote)
+                : activeQuote
+                  ? renderQuoteSummary(vehicle, activeQuote)
+                  : `
+                    <div class="bg-white rounded-3xl border border-stone-200/80 p-10 text-center space-y-3">
+                      <p class="text-sm font-bold text-stone-800">Sem orçamento selecionado</p>
+                      <p class="text-xs text-stone-500">Crie um novo orçamento para começar a registar peças nesta viatura.</p>
+                      <button onclick="startNewQuote('${vehicle.id}')" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">+ Criar Orçamento</button>
+                    </div>
+                  `
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectQuote(quoteId) {
+      selectedQuoteId = quoteId;
+      isEditingQuote = false;
+      draftQuote = null;
+      renderMain();
+    }
+
+    function renderQuoteSummary(vehicle, quote) {
+      const totals = calculateQuoteTotals(quote);
+      const items = quote.items || [];
+
+      return `
+        <div class="print-card bg-white rounded-3xl border border-stone-200/80 shadow-2xs p-5 sm:p-6 space-y-5">
+          <!-- Topo do Resumo -->
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Resumo para Cliente</span>
+              <div class="flex items-center gap-2.5 flex-wrap mt-0.5">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900">${escapeHtml(quote.number)}</h2>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusBadgeClass(quote.status)}">${escapeHtml(quote.status)}</span>
+              </div>
+              <p class="text-xs text-stone-400 mt-1">${formatDatePT(quote.date)}</p>
+            </div>
+            <button onclick="startEditQuote('${vehicle.id}', '${quote.id}')" class="no-print p-2.5 rounded-xl hover:bg-stone-100 text-stone-500 hover:text-stone-800 transition" title="Editar orçamento">
+              ✎
+            </button>
+          </div>
+
+          <!-- Caixa da Viatura + Atalhos de Aprovação por Linha -->
+          <div class="bg-stone-50/90 rounded-2xl p-4 border border-stone-200/70 flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3.5">
+              ${renderPlateBadge(vehicle.plate, vehicle.plateColor, 'sm')}
+              <div>
+                <p class="text-sm font-extrabold text-stone-900">${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model || '')}</p>
+                <p class="text-xs text-stone-500">${escapeHtml(vehicle.client || '')} ${vehicle.phone ? `• ${escapeHtml(vehicle.phone)}` : ''}</p>
+              </div>
+            </div>
+            <div class="no-print flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="setAllItemsStatus('${vehicle.id}', '${quote.id}', 'Aceite')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">
+                ✓ Aceitar tudo
+              </button>
+              <button type="button" onclick="setAllItemsStatus('${vehicle.id}', '${quote.id}', 'Pendente')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-stone-100 text-stone-600 border border-stone-200 text-[11px] font-semibold transition">
+                Repor pendente
+              </button>
+            </div>
+          </div>
+
+          <!-- Dica de Aprovação Linha a Linha -->
+          <div class="no-print bg-amber-50/70 border border-amber-200/70 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-amber-900">
+            <span>Clique no estado de cada peça para alternar entre <strong>Pendente</strong>, <strong>Aceite</strong> (soma ao total) e <strong>Não aceite</strong>.</span>
+            <span class="font-bold shrink-0">${totals.acceptedCount}/${totals.totalCount} aceites</span>
+          </div>
+
+          <!-- Lista de Linhas de Peças -->
+          <div class="divide-y divide-stone-100 border-t border-b border-stone-100">
+            ${items.map(item => {
+              const lineTotal = getItemLineTotal(item);
+              const status = item.acceptedStatus || 'Pendente';
+              const isAccepted = status === 'Aceite';
+              const isRejected = status === 'Não aceite';
+
+              const badgeStyle = isAccepted
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
+                : isRejected
+                  ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+                  : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200';
+
+              const badgeLabel = isAccepted
+                ? '✓ Aceite'
+                : isRejected
+                  ? '✕ Não aceite'
+                  : '• Pendente';
+
+              return `
+                <div class="py-3.5 flex items-start justify-between gap-3 ${isRejected ? 'opacity-55' : ''}">
+                  <div class="flex items-start gap-3 min-w-0">
+                    <button
+                      type="button"
+                      onclick="toggleItemAcceptedStatus('${vehicle.id}', '${quote.id}', '${item.id}')"
+                      class="no-print mt-0.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold shrink-0 transition ${badgeStyle}"
+                      title="Clique para alterar o estado desta peça"
+                    >
+                      ${badgeLabel}
+                    </button>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm font-extrabold text-stone-900 ${isRejected ? 'line-through' : ''}">${escapeHtml(item.qty)}× ${escapeHtml(item.name)}</span>
+                        ${item.ref ? `<span class="text-xs font-mono text-stone-500">${escapeHtml(item.ref)}</span>` : ''}
+                      </div>
+                      <p class="text-[11px] font-semibold uppercase tracking-wide text-stone-400 mt-0.5">
+                        ${escapeHtml([item.supplier, item.delivery].filter(Boolean).join(' · ') || '—')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="text-right shrink-0">
+                    <p class="text-sm font-extrabold ${isAccepted ? 'text-emerald-700' : isRejected ? 'line-through text-stone-400' : 'text-stone-900'}">
+                      ${formatCurrency(lineTotal)}
+                    </p>
+                    <p class="text-[11px] text-stone-400">${escapeHtml(status)}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Notas do Orçamento + Totais (Só soma o que está Aceite quando há linhas aceites) -->
+          <div class="flex flex-col sm:flex-row justify-between gap-6 pt-1">
+            <div class="text-xs text-stone-500 space-y-1 max-w-sm">
+              <p class="flex items-center gap-1.5">
+                <span>✓</span>
+                <span>${quote.vatIncluded ? 'IVA a 23% incluído nos preços' : 'IVA a 23% acrescido ao subtotal'}</span>
+              </p>
+              ${quote.notes ? `<p class="pt-2 text-stone-600 italic">"${escapeHtml(quote.notes)}"</p>` : ''}
+            </div>
+
+            <div class="w-full sm:w-72 space-y-2 text-right">
+              <div class="flex justify-between text-xs text-stone-500">
+                <span>${totals.hasAccepted ? 'Subtotal (Aceite)' : 'Subtotal'}</span>
+                <span class="font-semibold text-stone-700">${formatCurrency(totals.netSubtotal)}</span>
+              </div>
+              <div class="flex justify-between text-xs text-stone-500">
+                <span>IVA 23%</span>
+                <span class="font-semibold text-stone-700">${formatCurrency(totals.vatAmount)}</span>
+              </div>
+              <div class="flex justify-between items-baseline pt-2 border-t border-stone-200">
+                <span class="text-sm font-extrabold text-stone-900">${totals.hasAccepted ? 'Total Aprovado' : 'Total'}</span>
+                <span class="text-xl font-extrabold text-brand-600">${formatCurrency(totals.grandTotal)}</span>
+              </div>
+
+              <!-- Sinal Pago e Saldo -->
+              <div class="no-print pt-2.5 mt-1 border-t border-dashed border-stone-200 space-y-1.5 text-left">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="deposit-input-${quote.id}" class="text-[11px] font-bold text-stone-600">Sinal Pago (€)</label>
+                  <input
+                    id="deposit-input-${quote.id}"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="${totals.depositPaid > 0 ? totals.depositPaid : ''}"
+                    placeholder="0.00"
+                    onchange="updateQuoteDeposit('${vehicle.id}', '${quote.id}', this.value)"
+                    class="w-24 text-right text-xs font-bold px-2 py-1 rounded-lg border border-stone-300 bg-white focus:border-brand-500 outline-none"
+                  />
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="font-bold text-stone-700">Em falta / Saldo:</span>
+                  <span class="font-extrabold ${totals.balanceDue > 0 ? 'text-amber-700' : 'text-emerald-700'}">${formatCurrency(totals.balanceDue)}</span>
+                </div>
+              </div>
+
+              ${totals.hasAccepted && totals.acceptedCount < totals.totalCount ? `
+                <p class="text-[11px] text-stone-400 pt-1">
+                  Total de todas as opções orçamentadas: ${formatCurrency(totals.allOptionsGrandTotal)}
+                </p>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Botões de Ação / Partilha -->
+          <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-stone-100">
+            <button onclick="printQuote('${vehicle.id}', '${quote.id}')" class="py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+              🖨 Imprimir
+            </button>
+            <button onclick="copyQuoteSummary('${vehicle.id}', '${quote.id}')" class="py-2.5 px-3 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              📋 Copiar
+            </button>
+            <button onclick="shareQuoteWhatsApp('${vehicle.id}', '${quote.id}')" class="py-2.5 px-3 rounded-xl border border-stone-200 hover:bg-emerald-50 hover:border-emerald-200 text-stone-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              💬 WhatsApp
+            </button>
+            <button onclick="shareQuoteEmail('${vehicle.id}', '${quote.id}')" class="py-2.5 px-3 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              ✉ Email
+            </button>
+          </div>
+
+          <!-- Rodapé de Edição do Orçamento -->
+          <div class="no-print flex items-center gap-2 pt-2">
+            <button onclick="duplicateQuote('${vehicle.id}', '${quote.id}')" class="px-3.5 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-bold text-stone-700 transition">
+              ⧉ Duplicar orçamento
+            </button>
+            <button onclick="startEditQuote('${vehicle.id}', '${quote.id}')" class="px-3.5 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-xs font-bold text-stone-700 transition">
+              ✎ Editar orçamento
+            </button>
+            <button onclick="deleteQuote('${vehicle.id}', '${quote.id}')" class="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50/50 hover:bg-red-100 text-xs font-bold text-red-700 transition">
+              🗑 Eliminar orçamento
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startNewQuote(vehicleId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+      isEditingQuote = true;
+      draftQuote = {
+        id: 'q-' + Date.now(),
+        isNew: true,
+        number: generateNextQuoteNumber(),
+        date: new Date().toISOString().slice(0, 10),
+        status: 'Pendente',
+        vatIncluded: false,
+        depositPaid: 0,
+        notes: '',
+        items: [
+          { id: 'item-' + Date.now(), name: '', ref: '', supplier: '', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 0, costPrice: 0, adjustType: 'desc', adjustValue: 0, acceptedStatus: 'Pendente' }
+        ]
+      };
+      renderMain();
+    }
+
+    function startEditQuote(vehicleId, quoteId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+      const existing = (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!existing) return;
+      isEditingQuote = true;
+      draftQuote = structuredClone(existing);
+      draftQuote.isNew = false;
+      renderMain();
+    }
+
+    function cancelQuoteEdit() {
+      isEditingQuote = false;
+      draftQuote = null;
+      renderMain();
+    }
+
+    function renderQuoteEditor(vehicle, q) {
+      const totals = calculateQuoteTotals(q);
+
+      return `
+        <div class="bg-white rounded-3xl border border-stone-200/80 shadow-2xs p-5 sm:p-6 space-y-5">
+          <div class="flex items-start justify-between gap-3 border-b border-stone-100 pb-4">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600">Edição</span>
+              <h2 class="text-xl font-extrabold text-stone-900">${escapeHtml(q.number)}</h2>
+              <p class="text-xs text-stone-500">${escapeHtml(vehicle.plate)} · ${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model || '')}</p>
+            </div>
+            <button type="button" onclick="cancelQuoteEdit()" class="p-2 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700">✕</button>
+          </div>
+
+          <!-- Estado + Opção IVA -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1">Estado</label>
+              <select onchange="draftQuote.status = this.value;" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm font-semibold bg-white focus:border-brand-500 outline-none">
+                ${['Pendente', 'Parcialmente Aprovado', 'Aprovado', 'Recusado'].map(st => `
+                  <option value="${st}" ${q.status === st ? 'selected' : ''}>${st}</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <label class="flex items-start gap-2.5 pt-4 cursor-pointer">
+              <input type="checkbox" ${q.vatIncluded ? 'checked' : ''} onchange="draftQuote.vatIncluded = this.checked; renderMain();" class="mt-1 rounded border-stone-300 text-brand-600 focus:ring-brand-500" />
+              <div>
+                <span class="text-xs font-bold text-stone-800">IVA a 23% incluído</span>
+                <p class="text-[11px] text-stone-400">${q.vatIncluded ? 'O IVA já está incluído nos preços' : 'O IVA será acrescentado ao subtotal'}</p>
+              </div>
+            </label>
+          </div>
+
+          <!-- Linhas de Peças -->
+          <div class="space-y-3 overflow-x-auto">
+            <div class="min-w-[920px] space-y-2">
+              <div class="grid grid-cols-12 gap-2 px-1 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                <div class="col-span-3">Peça / Serviço</div>
+                <div class="col-span-2">Referência</div>
+                <div class="col-span-1 text-right">Custo €</div>
+                <div class="col-span-1 text-center">Margem %</div>
+                <div class="col-span-1 text-right">PVP Unit.</div>
+                <div class="col-span-1 text-center">Qtd.</div>
+                <div class="col-span-2 text-center">Estado Linha</div>
+                <div class="col-span-1 text-right">Total</div>
+              </div>
+
+              ${(q.items || []).map((item, idx) => {
+                const lineTotal = getItemLineTotal(item);
+                const marginPct = getItemMarginPercent(item, q.vatIncluded);
+                return `
+                  <div class="grid grid-cols-12 gap-2 items-center bg-stone-50/70 p-2 rounded-2xl border border-stone-200/70">
+                    <div class="col-span-3 space-y-1">
+                      <input type="text" value="${escapeAttr(item.name)}" oninput="updateDraftItem(${idx}, 'name', this.value)" placeholder="Ex: Filtro de óleo" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold outline-none focus:border-brand-500" />
+                      <div class="flex gap-1.5">
+                        <input type="text" value="${escapeAttr(item.supplier)}" oninput="updateDraftItem(${idx}, 'supplier', this.value)" placeholder="Fornecedor" class="w-1/2 px-2 py-1 rounded-md border border-stone-200 bg-white text-[11px] outline-none focus:border-brand-500" />
+                        <input type="text" value="${escapeAttr(item.delivery)}" oninput="updateDraftItem(${idx}, 'delivery', this.value)" placeholder="Entrega" class="w-1/2 px-2 py-1 rounded-md border border-stone-200 bg-white text-[11px] outline-none focus:border-brand-500" />
+                      </div>
+                    </div>
+                    <div class="col-span-2">
+                      <input type="text" value="${escapeAttr(item.ref)}" oninput="updateDraftItem(${idx}, 'ref', this.value)" placeholder="Ref. OEM/Forn" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-mono outline-none focus:border-brand-500" />
+                    </div>
+                    <div class="col-span-1">
+                      <input type="number" min="0" step="0.01" value="${Number(item.costPrice) || 0}" oninput="updateDraftPricing(${idx}, 'cost', this.value)" onchange="renderMain();" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 bg-white text-xs text-right font-mono outline-none focus:border-brand-500" />
+                    </div>
+                    <div class="col-span-1">
+                      <input type="number" step="0.1" value="${marginPct}" oninput="updateDraftPricing(${idx}, 'margin', this.value)" onchange="renderMain();" class="w-full px-1.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs text-center font-bold text-brand-700 outline-none focus:border-brand-500" />
+                    </div>
+                    <div class="col-span-1">
+                      <input type="number" min="0" step="0.01" value="${item.unitPrice}" oninput="updateDraftPricing(${idx}, 'pvp', this.value)" onchange="renderMain();" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 bg-white text-xs text-right font-extrabold outline-none focus:border-brand-500" />
+                    </div>
+                    <div class="col-span-1">
+                      <input type="number" min="1" step="1" value="${item.qty}" oninput="updateDraftItem(${idx}, 'qty', this.value); renderMain();" class="w-full px-1.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs text-center font-bold outline-none focus:border-brand-500" />
+                    </div>
+                    <div class="col-span-2">
+                      <select onchange="updateDraftItem(${idx}, 'acceptedStatus', this.value); renderMain();" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 bg-white text-[11px] font-bold outline-none">
+                        <option value="Pendente" ${item.acceptedStatus === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                        <option value="Aceite" ${item.acceptedStatus === 'Aceite' ? 'selected' : ''}>✓ Aceite</option>
+                        <option value="Não aceite" ${item.acceptedStatus === 'Não aceite' ? 'selected' : ''}>✕ Não aceite</option>
+                      </select>
+                    </div>
+                    <div class="col-span-1 flex items-center justify-end gap-1">
+                      <span class="text-xs font-extrabold text-stone-900">${formatCurrency(lineTotal)}</span>
+                      ${(q.items || []).length > 1 ? `
+                        <button type="button" onclick="removeDraftItem(${idx})" class="text-stone-400 hover:text-red-600 p-1 text-xs" title="Remover linha">🗑</button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <button type="button" onclick="addDraftItem()" class="px-3.5 py-2 rounded-xl border border-stone-300 hover:bg-stone-50 text-xs font-bold text-stone-700 transition">
+              + Adicionar linha
+            </button>
+            <button type="button" onclick="addRevisionKitToDraft()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-900 transition">
+              ⚡ + Kit Revisão (4 Filtros)
+            </button>
+          </div>
+
+          <!-- Notas + Totais -->
+          <div class="flex items-center justify-between gap-5 pt-3 border-t border-stone-100">
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1.5">Notas para o cliente</label>
+              <textarea rows="3" oninput="draftQuote.notes = this.value;" placeholder="Prazo estimado, condições de entrega ou observações..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs focus:border-brand-500 outline-none">${escapeHtml(q.notes || '')}</textarea>
+            </div>
+
+            <div class="space-y-2 text-right">
+              <div class="flex justify-between text-xs text-stone-500">
+                <span>${totals.hasAccepted ? 'Subtotal (Aceite)' : 'Subtotal'}</span>
+                <span class="font-semibold text-stone-700">${formatCurrency(totals.netSubtotal)}</span>
+              </div>
+              <div class="flex justify-between text-xs text-stone-500">
+                <span>IVA 23% ${q.vatIncluded ? 'incluído' : 'acrescido'}</span>
+                <span class="font-semibold text-stone-700">${formatCurrency(totals.vatAmount)}</span>
+              </div>
+              <div class="flex justify-between items-baseline pt-2 border-t border-stone-200">
+                <span class="text-sm font-extrabold text-stone-900">${totals.hasAccepted ? 'Total Aprovado' : 'Total'}</span>
+                <span class="text-xl font-extrabold text-brand-600">${formatCurrency(totals.grandTotal)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-stone-100">
+            <button type="button" onclick="cancelQuoteEdit()" class="px-4 py-2.5 rounded-xl border border-stone-200 text-xs font-bold text-stone-600 hover:bg-stone-50">
+              Cancelar
+            </button>
+            <button type="button" onclick="saveDraftQuote('${vehicle.id}')" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm">
+              ✓ Guardar orçamento
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateDraftItem(index, field, value) {
+      if (!draftQuote || !draftQuote.items[index]) return;
+      if (field === 'qty' || field === 'unitPrice') {
+        draftQuote.items[index][field] = Math.max(0, parseFloat(value) || 0);
+      } else {
+        draftQuote.items[index][field] = value;
+      }
+    }
+
+    function getItemMarginPercent(item, vatIncluded = false) {
+      const cost = Math.max(0, Number(item.costPrice) || 0);
+      const unit = Math.max(0, Number(item.unitPrice) || 0);
+      const unitNet = vatIncluded ? (unit / 1.23) : unit;
+      if (cost <= 0 || unitNet <= 0) return Number(item.adjustValue) || 0;
+      const pct = ((unitNet - cost) / cost) * 100;
+      return Number(pct.toFixed(1));
+    }
+
+    function updateDraftPricing(index, source, rawValue) {
+      if (!draftQuote || !draftQuote.items[index]) return;
+      const item = draftQuote.items[index];
+      const val = parseFloat(rawValue);
+      const num = Number.isFinite(val) ? val : 0;
+
+      if (source === 'cost') {
+        item.costPrice = Math.max(0, Number(num.toFixed(2)));
+        const margin = Number(item.adjustValue) || 0;
+        const netPvp = item.costPrice * (1 + margin / 100);
+        const finalPvp = draftQuote.vatIncluded ? netPvp * 1.23 : netPvp;
+        item.unitPrice = Number(Math.max(0, finalPvp).toFixed(2));
+        item.adjustType = 'marg';
+      } else if (source === 'margin') {
+        item.adjustValue = Number(num.toFixed(1));
+        item.adjustType = 'marg';
+        const cost = Math.max(0, Number(item.costPrice) || 0);
+        if (cost > 0) {
+          const netPvp = cost * (1 + item.adjustValue / 100);
+          const finalPvp = draftQuote.vatIncluded ? netPvp * 1.23 : netPvp;
+          item.unitPrice = Number(Math.max(0, finalPvp).toFixed(2));
+        }
+      } else if (source === 'pvp') {
+        item.unitPrice = Math.max(0, Number(num.toFixed(2)));
+        const cost = Math.max(0, Number(item.costPrice) || 0);
+        if (cost > 0) {
+          const unitNet = draftQuote.vatIncluded ? (item.unitPrice / 1.23) : item.unitPrice;
+          item.adjustValue = Number((((unitNet - cost) / cost) * 100).toFixed(1));
+          item.adjustType = 'marg';
+        }
+      }
+    }
+
+    function addDraftItem() {
+      if (!draftQuote) return;
+      if (!Array.isArray(draftQuote.items)) draftQuote.items = [];
+      draftQuote.items.push({
+        id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: '',
+        ref: '',
+        supplier: '',
+        delivery: 'Hoje / 2 dias',
+        qty: 1,
+        unitPrice: 0,
+        costPrice: 0,
+        adjustType: 'marg',
+        adjustValue: 25,
+        acceptedStatus: 'Pendente'
+      });
+      renderMain();
+    }
+
+    function removeDraftItem(index) {
+      if (!draftQuote || !Array.isArray(draftQuote.items) || draftQuote.items.length <= 1) return;
+      draftQuote.items.splice(index, 1);
+      renderMain();
+    }
+
+    function addRevisionKitToDraft() {
+      if (!draftQuote) return;
+      if (!Array.isArray(draftQuote.items)) draftQuote.items = [];
+      const kit = [
+        { name: 'FILTRO AR', ref: '', supplier: '', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 0, costPrice: 0, adjustType: 'marg', adjustValue: 25, acceptedStatus: 'Pendente' },
+        { name: 'FILTRO OLEO', ref: '', supplier: '', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 0, costPrice: 0, adjustType: 'marg', adjustValue: 25, acceptedStatus: 'Pendente' },
+        { name: 'FILTRO HABITACULO', ref: '', supplier: '', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 0, costPrice: 0, adjustType: 'marg', adjustValue: 25, acceptedStatus: 'Pendente' },
+        { name: 'FILTRO COMBUSTIVEL', ref: '', supplier: '', delivery: 'Hoje / 2 dias', qty: 1, unitPrice: 0, costPrice: 0, adjustType: 'marg', adjustValue: 25, acceptedStatus: 'Pendente' }
+      ];
+      const hasOnlyEmptyRow = draftQuote.items.length === 1 && !(draftQuote.items[0].name || '').trim() && (Number(draftQuote.items[0].unitPrice) || 0) === 0;
+      const newRows = kit.map((row, i) => ({
+        ...row,
+        id: 'kit-' + Date.now() + '-' + i
+      }));
+      draftQuote.items = hasOnlyEmptyRow ? newRows : draftQuote.items.concat(newRows);
+      renderMain();
+      showToast('Kit Revisão (4 Filtros) adicionado.');
+    }
+
+    function generateNextQuoteNumber() {
+      const year = new Date().getFullYear();
+      let maxSeq = 0;
+      state.vehicles.forEach(v => {
+        (v.quotes || []).forEach(q => {
+          const match = String(q.number || '').match(new RegExp(`^ORC-${year}-(\\d+)$`, 'i'));
+          if (match) {
+            const n = parseInt(match[1], 10);
+            if (n > maxSeq) maxSeq = n;
+          }
+        });
+      });
+      return `ORC-${year}-${String(maxSeq + 1).padStart(3, '0')}`;
+    }
+
+    function saveDraftQuote(vehicleId) {
+      if (!draftQuote) return;
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+
+      if (!Array.isArray(vehicle.quotes)) vehicle.quotes = [];
+
+      const cleanedItems = (draftQuote.items || [])
+        .map(it => ({
+          id: it.id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          name: (it.name || '').trim() || 'Peça sem designação',
+          ref: (it.ref || '').trim().toUpperCase(),
+          supplier: (it.supplier || '').trim(),
+          delivery: (it.delivery || '').trim(),
+          qty: Math.max(1, Number(it.qty) || 1),
+          unitPrice: Math.max(0, Number(it.unitPrice) || 0),
+          costPrice: Math.max(0, Number(it.costPrice) || 0),
+          adjustType: it.adjustType || 'marg',
+          adjustValue: Number(it.adjustValue) || 0,
+          acceptedStatus: ['Pendente', 'Aceite', 'Não aceite'].includes(it.acceptedStatus) ? it.acceptedStatus : 'Pendente'
+        }));
+
+      const quoteToSave = {
+        id: draftQuote.id || ('q-' + Date.now()),
+        number: draftQuote.number || generateNextQuoteNumber(),
+        date: draftQuote.date || new Date().toISOString().slice(0, 10),
+        status: draftQuote.status || 'Pendente',
+        vatIncluded: Boolean(draftQuote.vatIncluded),
+        depositPaid: Math.max(0, Number(draftQuote.depositPaid) || 0),
+        notes: (draftQuote.notes || '').trim(),
+        items: cleanedItems
+      };
+
+      syncQuoteOverallStatus(quoteToSave);
+
+      const existingIdx = vehicle.quotes.findIndex(q => q.id === quoteToSave.id);
+      if (existingIdx >= 0) {
+        vehicle.quotes[existingIdx] = quoteToSave;
+      } else {
+        vehicle.quotes.unshift(quoteToSave);
+      }
+
+      vehicle.updatedAt = new Date().toISOString().slice(0, 10);
+      selectedQuoteId = quoteToSave.id;
+      isEditingQuote = false;
+      draftQuote = null;
+      saveState();
+      renderAll();
+      showToast(`Orçamento ${quoteToSave.number} guardado.`);
+    }
+
+    function duplicateQuote(vehicleId, quoteId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+      const source = (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!source) return;
+
+      const copy = structuredClone(source);
+      copy.id = 'q-' + Date.now();
+      copy.number = generateNextQuoteNumber();
+      copy.date = new Date().toISOString().slice(0, 10);
+      copy.status = 'Pendente';
+      copy.depositPaid = 0;
+      copy.items = (copy.items || []).map((it, i) => ({
+        ...it,
+        id: 'item-' + Date.now() + '-' + i,
+        acceptedStatus: 'Pendente'
+      }));
+
+      vehicle.quotes.unshift(copy);
+      vehicle.updatedAt = new Date().toISOString().slice(0, 10);
+      selectedQuoteId = copy.id;
+      isEditingQuote = false;
+      draftQuote = null;
+      saveState();
+      renderAll();
+      showToast(`Duplicado como ${copy.number}.`);
+    }
+
+    function deleteQuote(vehicleId, quoteId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      if (!vehicle) return;
+      const quote = (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!quote) return;
+
+      customConfirm(
+        'Eliminar Orçamento',
+        `Tens a certeza de que queres eliminar o orçamento ${quote.number} da matrícula ${vehicle.plate}?`,
+        () => {
+          vehicle.quotes = (vehicle.quotes || []).filter(q => q.id !== quoteId);
+          vehicle.updatedAt = new Date().toISOString().slice(0, 10);
+          selectedQuoteId = vehicle.quotes[0] ? vehicle.quotes[0].id : null;
+          isEditingQuote = false;
+          draftQuote = null;
+          saveState();
+          renderAll();
+          showToast(`Orçamento ${quote.number} eliminado.`);
+        }
+      );
+    }
+
+    // =========================================================================
+    // 6. MODAL DE VIATURA E DADOS DA EMPRESA
+    // =========================================================================
+    function openVehicleModal(vehicleId = null) {
+      const modal = document.getElementById('vehicle-modal');
+      const titleEl = document.getElementById('vehicle-modal-title');
+      const editIdEl = document.getElementById('vehicle-edit-id');
+
+      if (vehicleId) {
+        const v = state.vehicles.find(x => x.id === vehicleId);
+        if (!v) return;
+        titleEl.textContent = 'Editar Ficha da Viatura';
+        editIdEl.value = v.id;
+        document.getElementById('v-plate').value = v.plate || '';
+        document.getElementById('v-plate-color').value = v.plateColor || 'white';
+        document.getElementById('v-make').value = v.make || '';
+        document.getElementById('v-model').value = v.model || '';
+        document.getElementById('v-year').value = v.year || '';
+        document.getElementById('v-vin').value = v.vin || '';
+        document.getElementById('v-client').value = v.client || '';
+        document.getElementById('v-phone').value = v.phone || '';
+      } else {
+        titleEl.textContent = 'Registar Nova Viatura';
+        editIdEl.value = '';
+        document.getElementById('vehicle-form').reset();
+        document.getElementById('v-plate-color').value = 'white';
+      }
+
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('v-plate').focus(), 40);
+    }
+
+    function closeVehicleModal() {
+      document.getElementById('vehicle-modal').classList.add('hidden');
+    }
+
+    function saveVehicle(e) {
+      e.preventDefault();
+      const editId = document.getElementById('vehicle-edit-id').value.trim();
+      const plate = (document.getElementById('v-plate').value || '').trim().toUpperCase();
+      const plateColor = document.getElementById('v-plate-color').value || 'white';
+      const make = (document.getElementById('v-make').value || '').trim().toUpperCase();
+      const model = (document.getElementById('v-model').value || '').trim().toUpperCase();
+      const year = (document.getElementById('v-year').value || '').trim();
+      const vin = (document.getElementById('v-vin').value || '').trim().toUpperCase();
+      const client = (document.getElementById('v-client').value || '').trim();
+      const phone = (document.getElementById('v-phone').value || '').trim();
+
+      if (!plate || !make || !client) {
+        showToast('Preenche pelo menos a matrícula, a marca e o cliente.');
+        return;
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+
+      if (editId) {
+        const existing = state.vehicles.find(v => v.id === editId);
+        if (!existing) return;
+        existing.plate = plate;
+        existing.plateColor = plateColor;
+        existing.make = make;
+        existing.model = model;
+        existing.year = year;
+        existing.vin = vin;
+        existing.client = client;
+        existing.phone = phone;
+        existing.updatedAt = today;
+        saveState();
+        closeVehicleModal();
+        selectVehicle(existing.id, selectedQuoteId);
+        showToast(`Ficha da matrícula ${plate} atualizada.`);
+      } else {
+        const newVeh = {
+          id: 'veh-' + Date.now(),
+          plate,
+          plateColor,
+          make,
+          model,
+          year,
+          vin,
+          client,
+          phone,
+          updatedAt: today,
+          quotes: []
+        };
+        state.vehicles.unshift(newVeh);
+        saveState();
+        closeVehicleModal();
+        selectVehicle(newVeh.id);
+        startNewQuote(newVeh.id);
+        showToast(`Viatura ${plate} registada. Pronto para criar o 1.º orçamento.`);
+      }
+    }
+
+    function deleteVehicle(vehicleId) {
+      const v = state.vehicles.find(x => x.id === vehicleId);
+      if (!v) return;
+      customConfirm(
+        'Eliminar Viatura',
+        `Queres mesmo eliminar a viatura ${v.plate} (${v.make}) e todo o seu histórico de orçamentos?`,
+        () => {
+          state.vehicles = state.vehicles.filter(x => x.id !== vehicleId);
+          saveState();
+          goHome();
+          showToast(`Viatura ${v.plate} eliminada.`);
+        }
+      );
+    }
+
+    function openCompanyModal() {
+      document.getElementById('c-name').value = state.company.name || '';
+      document.getElementById('c-nif').value = state.company.nif || '';
+      document.getElementById('c-phone').value = state.company.phone || '';
+      document.getElementById('c-address').value = state.company.address || '';
+      document.getElementById('company-modal').classList.remove('hidden');
+    }
+
+    function closeCompanyModal() {
+      document.getElementById('company-modal').classList.add('hidden');
+    }
+
+    function saveCompany(e) {
+      e.preventDefault();
+      state.company = {
+        name: (document.getElementById('c-name').value || '').trim(),
+        nif: (document.getElementById('c-nif').value || '').trim(),
+        phone: (document.getElementById('c-phone').value || '').trim(),
+        address: (document.getElementById('c-address').value || '').trim()
+      };
+      saveState();
+      closeCompanyModal();
+      showToast('Dados da empresa guardados.');
+    }
+
+    // =========================================================================
+    // 7. PESQUISA GLOBAL (CTRL + K)
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const dropdown = document.getElementById('search-results-dropdown');
+      const q = (query || '').trim().toLowerCase();
+
+      if (!q) {
+        dropdown.classList.add('hidden');
+        dropdown.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      state.vehicles.forEach(v => {
+        const vehMatch =
+          (v.plate || '').toLowerCase().includes(q) ||
+          (v.make || '').toLowerCase().includes(q) ||
+          (v.model || '').toLowerCase().includes(q) ||
+          (v.client || '').toLowerCase().includes(q) ||
+          (v.vin || '').toLowerCase().includes(q);
+
+        const matchedItems = [];
+        (v.quotes || []).forEach(quote => {
+          (quote.items || []).forEach(item => {
+            if (
+              (item.name || '').toLowerCase().includes(q) ||
+              (item.ref || '').toLowerCase().includes(q)
+            ) {
+              matchedItems.push({ quote, item });
+            }
+          });
+        });
+
+        if (vehMatch || matchedItems.length > 0) {
+          matches.push({ vehicle: v, vehMatch, matchedItems });
+        }
+      });
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `
+          <div class="p-4 text-center space-y-2">
+            <p class="text-xs text-stone-500">Nenhum resultado para "<strong>${escapeHtml(query)}</strong>".</p>
+            <button onclick="openVehicleModal(); document.getElementById('v-plate').value='${escapeAttr(query.toUpperCase())}'; document.getElementById('search-results-dropdown').classList.add('hidden');" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold">
+              + Registar matrícula "${escapeHtml(query.toUpperCase())}"
+            </button>
+          </div>
+        `;
+        dropdown.classList.remove('hidden');
+        return;
+      }
+
+      dropdown.innerHTML = matches.slice(0, 8).map(({ vehicle, matchedItems }) => {
+        const firstPart = matchedItems[0];
+        const quoteIdToOpen = firstPart ? firstPart.quote.id : null;
+        return `
+          <button onclick="selectVehicle('${vehicle.id}', ${quoteIdToOpen ? `'${quoteIdToOpen}'` : 'null'}); document.getElementById('search-results-dropdown').classList.add('hidden');" class="w-full p-3.5 hover:bg-stone-50 border-b border-stone-100 last:border-b-0 flex items-center justify-between gap-3 text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderPlateBadge(vehicle.plate, vehicle.plateColor, 'xs')}
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-stone-900 truncate">${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model || '')} · <span class="font-semibold text-stone-600">${escapeHtml(vehicle.client || '')}</span></p>
+                ${firstPart ? `
+                  <p class="text-[11px] text-brand-700 font-semibold truncate">
+                    Peça: ${escapeHtml(firstPart.item.name)} ${firstPart.item.ref ? `(${escapeHtml(firstPart.item.ref)})` : ''} — ${formatCurrency(firstPart.item.unitPrice)}
+                  </p>
+                ` : `
+                  <p class="text-[11px] text-stone-400 truncate">${(vehicle.quotes || []).length} orçamento(s)</p>
+                `}
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-stone-400 shrink-0">Abrir →</span>
+          </button>
+        `;
+      }).join('');
+
+      dropdown.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. PARTILHA (WHATSAPP, EMAIL, COPIAR, IMPRIMIR) E BACKUP
+    // =========================================================================
+    function buildQuoteShareText(vehicle, quote) {
+      const totals = calculateQuoteTotals(quote);
+      const items = quote.items || [];
+      const acceptedOnly = items.filter(i => i.acceptedStatus === 'Aceite');
+      const itemsToShow = acceptedOnly.length > 0
+        ? acceptedOnly
+        : items.filter(i => i.acceptedStatus !== 'Não aceite');
+
+      const lines = [];
+      lines.push(`*${state.company.name || 'AutoBalcão'}* — ${quote.number}`);
+      lines.push(`Viatura: *${vehicle.plate}* (${vehicle.make} ${vehicle.model || ''})`);
+      if (vehicle.client) lines.push(`Cliente: ${vehicle.client}`);
+      lines.push(acceptedOnly.length > 0 ? `*Peças Aceites:*` : `*Peças Orçamentadas:*`);
+
+      itemsToShow.forEach(i => {
+        const refPart = i.ref ? ` [${i.ref}]` : '';
+        lines.push(`• ${i.qty}x ${i.name}${refPart} — ${formatCurrency(getItemLineTotal(i))}`);
+      });
+
+      lines.push(`Subtotal: ${formatCurrency(totals.netSubtotal)}`);
+      lines.push(`IVA (23%): ${formatCurrency(totals.vatAmount)}`);
+      lines.push(`*${totals.hasAccepted ? 'Total Aprovado' : 'Total'}: ${formatCurrency(totals.grandTotal)}*`);
+      if (totals.depositPaid > 0) {
+        lines.push(`Sinal pago: ${formatCurrency(totals.depositPaid)} | Em falta: ${formatCurrency(totals.balanceDue)}`);
+      }
+      if (quote.notes) {
+        lines.push(`Obs.: ${quote.notes}`);
+      }
+      return lines.join('\n');
+    }
+
+    function copyQuoteSummary(vehicleId, quoteId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      const quote = vehicle && (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!vehicle || !quote) return;
+
+      const text = buildQuoteShareText(vehicle, quote);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Resumo copiado para a área de transferência.');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function shareQuoteWhatsApp(vehicleId, quoteId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      const quote = vehicle && (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!vehicle || !quote) return;
+
+      const text = buildQuoteShareText(vehicle, quote);
+      const cleanPhone = (vehicle.phone || '').replace(/\D/g, '');
+      const waPhone = cleanPhone ? (cleanPhone.length === 9 ? '351' + cleanPhone : cleanPhone) : '';
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function shareQuoteEmail(vehicleId, quoteId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      const quote = vehicle && (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!vehicle || !quote) return;
+
+      const subject = encodeURIComponent(`${quote.number} — ${vehicle.plate} (${vehicle.make} ${vehicle.model || ''})`);
+      const body = encodeURIComponent(buildQuoteShareText(vehicle, quote).replace(/\*/g, ''));
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    function printQuote(vehicleId, quoteId) {
+      const vehicle = state.vehicles.find(v => v.id === vehicleId);
+      const quote = vehicle && (vehicle.quotes || []).find(q => q.id === quoteId);
+      if (!vehicle || !quote) return;
+
+      const totals = calculateQuoteTotals(quote);
+      const items = quote.items || [];
+      const acceptedOnly = items.filter(i => i.acceptedStatus === 'Aceite');
+      const itemsToPrint = acceptedOnly.length > 0
+        ? acceptedOnly
+        : items.filter(i => i.acceptedStatus !== 'Não aceite');
+
+      const printEl = document.getElementById('print-area');
+      printEl.innerHTML = `
+        <div style="border-bottom: 2px solid #1c1917; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between;">
+          <div>
+            <h1 style="font-size: 20px; font-weight: 800; margin: 0;">${escapeHtml(state.company.name || 'AutoBalcão')}</h1>
+            <p style="font-size: 12px; color: #57534e; margin: 4px 0 0;">
+              ${[state.company.nif ? `NIF: ${state.company.nif}` : '', state.company.phone ? `Tel: ${state.company.phone}` : '', state.company.address || ''].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 18px; font-weight: 800;">${escapeHtml(quote.number)}</div>
+            <div style="font-size: 12px; color: #57534e;">Data: ${formatDatePT(quote.date)} · ${escapeHtml(quote.status)}</div>
+          </div>
+        </div>
+
+        <div style="background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-size: 13px;">
+          <strong>Matrícula:</strong> ${escapeHtml(vehicle.plate)} &nbsp;|&nbsp;
+          <strong>Viatura:</strong> ${escapeHtml(vehicle.make)} ${escapeHtml(vehicle.model || '')} ${vehicle.year ? `(${escapeHtml(vehicle.year)})` : ''} &nbsp;|&nbsp;
+          <strong>Cliente:</strong> ${escapeHtml(vehicle.client || '—')}
+          ${vehicle.vin ? `<div style="margin-top: 4px; font-size: 11px; color: #57534e;"><strong>VIN:</strong> ${escapeHtml(vehicle.vin)}</div>` : ''}
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 18px;">
+          <thead>
+            <tr style="border-bottom: 1.5px solid #d6d3d1; text-align: left; color: #57534e; font-size: 11px; text-transform: uppercase;">
+              <th style="padding: 8px 6px;">Peça / Designação</th>
+              <th style="padding: 8px 6px;">Referência</th>
+              <th style="padding: 8px 6px; text-align: center;">Qtd</th>
+              <th style="padding: 8px 6px; text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsToPrint.map(it => `
+              <tr style="border-bottom: 1px solid #f5f5f4;">
+                <td style="padding: 8px 6px; font-weight: 600;">${escapeHtml(it.name)}</td>
+                <td style="padding: 8px 6px; font-family: monospace; font-size: 12px;">${escapeHtml(it.ref || '—')}</td>
+                <td style="padding: 8px 6px; text-align: center;">${escapeHtml(it.qty)}</td>
+                <td style="padding: 8px 6px; text-align: right; font-weight: 700;">${formatCurrency(getItemLineTotal(it))}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 13px;">
+          <div style="max-width: 55%; color: #57534e; font-size: 12px;">
+            ${quote.notes ? `<p><strong>Observações:</strong> ${escapeHtml(quote.notes)}</p>` : ''}
+            <p>${quote.vatIncluded ? 'IVA a 23% incluído.' : 'IVA a 23% acrescido.'}</p>
+          </div>
+          <div style="width: 240px; text-align: right;">
+            <div>Subtotal: <strong>${formatCurrency(totals.netSubtotal)}</strong></div>
+            <div>IVA 23%: <strong>${formatCurrency(totals.vatAmount)}</strong></div>
+            <div style="font-size: 17px; font-weight: 800; margin-top: 6px; padding-top: 6px; border-top: 1.5px solid #1c1917;">
+              ${totals.hasAccepted ? 'Total Aprovado' : 'Total'}: ${formatCurrency(totals.grandTotal)}
+            </div>
+            ${totals.depositPaid > 0 ? `<div style="font-size: 12px; margin-top: 4px;">Sinal pago: ${formatCurrency(totals.depositPaid)} · Saldo: ${formatCurrency(totals.balanceDue)}</div>` : ''}
+          </div>
+        </div>
+      `;
+
+      window.print();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `autobalcao-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Cópia de segurança JSON exportada.');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.vehicles)) {
+            showToast('Ficheiro JSON inválido.');
+            return;
+          }
+          state = {
+            company: { ...DEFAULT_STATE.company, ...(data.company || {}) },
+            hideMargins: Boolean(data.hideMargins),
+            notes: Array.isArray(data.notes) ? data.notes : [],
+            vehicles: data.vehicles
+          };
+          saveState();
+          goHome();
+          showToast('Cópia de segurança importada com sucesso.');
+        } catch (err) {
+          showToast('Erro ao ler o ficheiro JSON.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function exportCSV() {
+      const rows = [['Matricula', 'Marca', 'Modelo', 'Cliente', 'Orcamento', 'Data', 'Estado', 'Peca', 'Referencia', 'Estado_Linha', 'Qtd', 'Total_Linha_EUR']];
+      state.vehicles.forEach(v => {
+        (v.quotes || []).forEach(q => {
+          (q.items || []).forEach(it => {
+            rows.push([
+              v.plate,
+              v.make,
+              v.model || '',
+              v.client || '',
+              q.number,
+              q.date,
+              q.status,
+              it.name,
+              it.ref || '',
+              it.acceptedStatus || 'Pendente',
+              it.qty,
+              getItemLineTotal(it).toFixed(2).replace('.', ',')
+            ]);
+          });
+        });
+      });
+      const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `autobalcao-orcamentos-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Ficheiro CSV exportado.');
+    }
+
+    // =========================================================================
+    // 9. UTILITÁRIOS DE FORMATAÇÃO E SEGURANÇA HTML
+    // =========================================================================
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function formatDatePT(isoDate) {
+      if (!isoDate) return '—';
+      const parts = String(isoDate).split('-');
+      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      return isoDate;
+    }
+
+    function formatPlateInput(input) {
+      let clean = (input.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+      if (clean.length > 4) {
+        clean = clean.slice(0, 2) + '-' + clean.slice(2, 4) + '-' + clean.slice(4);
+      } else if (clean.length > 2) {
+        clean = clean.slice(0, 2) + '-' + clean.slice(2);
+      }
+      input.value = clean;
+    }
+
+    function renderPlateBadge(plate, color = 'white', size = 'sm') {
+      const colorClass = color === 'yellow' ? 'plate-yellow' : 'plate-white';
+      const sizeClass = size === 'xs'
+        ? 'text-[11px] px-2 py-0.5'
+        : size === 'md'
+          ? 'text-base px-3.5 py-1.5'
+          : 'text-xs px-2.5 py-1';
+      return `<span class="plate-badge ${colorClass} ${sizeClass}">${escapeHtml(plate)}</span>`;
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Aprovado') return 'bg-emerald-100 text-emerald-800';
+      if (status === 'Parcialmente Aprovado') return 'bg-teal-100 text-teal-800';
+      if (status === 'Recusado') return 'bg-red-100 text-red-800';
+      return 'bg-amber-100 text-amber-800';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function renderMain() {
+      const main = document.getElementById('main-content');
+      if (currentView === 'vehicle') {
+        main.innerHTML = renderVehicleView();
+      } else {
+        main.innerHTML = renderDashboard();
+      }
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderMain();
+    }
+
+    // Atalhos de teclado e fecho de dropdowns
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const inp = document.getElementById('global-search');
+        inp.focus();
+        inp.select();
+      } else if (e.key === 'Escape') {
+        document.getElementById('search-results-dropdown').classList.add('hidden');
+        document.getElementById('backup-menu').classList.add('hidden');
+        closeVehicleModal();
+        closeCompanyModal();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#global-search') && !e.target.closest('#search-results-dropdown')) {
+        document.getElementById('search-results-dropdown').classList.add('hidden');
+      }
+      if (!e.target.closest('[onclick*="toggleBackupMenu"]') && !e.target.closest('#backup-menu')) {
+        document.getElementById('backup-menu').classList.add('hidden');
+      }
+    });
+
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+  <script type="module">
+    // =========================================================================
+    // SINCRONIZAÇÃO NA NUVEM (ACESSO EM QUALQUER DISPOSITIVO)
+    // =========================================================================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'autobalcao-pro-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let isApplyingRemoteState = false;
+    let cloudSaveTimer = null;
+
+    function updateSyncBadge(mode, detailText) {
+      const card = document.getElementById('sync-status-card');
+      const title = document.getElementById('sync-status-title');
+      const desc = document.getElementById('sync-status-desc');
+      if (!card || !title || !desc) return;
+
+      if (mode === 'cloud') {
+        card.className = 'bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3 flex items-start gap-2.5';
+        title.className = 'text-xs font-bold text-emerald-900';
+        desc.className = 'text-[11px] text-emerald-700/90 leading-snug break-all';
+        title.textContent = 'Nuvem ativa (Tempo real)';
+        desc.textContent = detailText || 'Sincronizado entre sessões e dispositivos.';
+      } else if (mode === 'syncing') {
+        card.className = 'bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3 flex items-start gap-2.5';
+        title.className = 'text-xs font-bold text-amber-900';
+        desc.className = 'text-[11px] text-amber-700/90 leading-snug break-all';
+        title.textContent = 'A sincronizar...';
+        desc.textContent = detailText || 'A guardar alterações na nuvem.';
+      } else {
+        card.className = 'bg-stone-100 border border-stone-200 rounded-2xl p-3 flex items-start gap-2.5';
+        title.className = 'text-xs font-bold text-stone-800';
+        desc.className = 'text-[11px] text-stone-600 leading-snug break-all';
+        title.textContent = 'Modo local';
+        desc.textContent = detailText || 'Guardado neste navegador.';
+      }
+    }
+
+    function getWorkspaceDocRef(uid) {
+      return doc(db, 'artifacts', appId, 'users', uid, 'workspace', 'main');
+    }
+
+    async function persistStateToCloud(user) {
+      if (!user || !db || isApplyingRemoteState) return;
+      try {
+        updateSyncBadge('syncing', `Conta: ${user.uid}`);
+        const payload = {
+          company: state.company,
+          hideMargins: Boolean(state.hideMargins),
+          notes: Array.isArray(state.notes) ? state.notes : [],
+          vehicles: Array.isArray(state.vehicles) ? state.vehicles : [],
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(getWorkspaceDocRef(user.uid), payload, { merge: false });
+        updateSyncBadge('cloud', `ID: ${user.uid}`);
+      } catch (err) {
+        console.error('Erro ao sincronizar com a nuvem:', err);
+        updateSyncBadge('local', 'Falha na nuvem; guardado localmente.');
+      }
+    }
+
+    function scheduleCloudSync() {
+      if (!currentUser || !db || isApplyingRemoteState) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => {
+        persistStateToCloud(currentUser);
+      }, 250);
+    }
+
+    function applyCloudData(data) {
+      if (!data || !Array.isArray(data.vehicles)) return;
+      isApplyingRemoteState = true;
+      try {
+        state = {
+          company: { ...DEFAULT_STATE.company, ...(data.company || {}) },
+          hideMargins: Boolean(data.hideMargins),
+          notes: Array.isArray(data.notes) ? data.notes : [],
+          vehicles: data.vehicles
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+
+        if (currentView === 'vehicle' && selectedVehicleId) {
+          const stillExists = state.vehicles.some(v => v.id === selectedVehicleId);
+          if (!stillExists) {
+            currentView = 'dashboard';
+            selectedVehicleId = null;
+            selectedQuoteId = null;
+            isEditingQuote = false;
+            draftQuote = null;
+          } else if (selectedQuoteId) {
+            const veh = state.vehicles.find(v => v.id === selectedVehicleId);
+            const qExists = (veh?.quotes || []).some(q => q.id === selectedQuoteId);
+            if (!qExists) {
+              selectedQuoteId = veh?.quotes?.[0]?.id || null;
+            }
+          }
+        }
+        renderAll();
+      } finally {
+        isApplyingRemoteState = false;
+      }
+    }
+
+    function startRealtimeListener(user) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      const docRef = getWorkspaceDocRef(user.uid);
+      unsubscribeSnapshot = onSnapshot(
+        docRef,
+        async (snap) => {
+          if (snap.exists()) {
+            applyCloudData(snap.data());
+            updateSyncBadge('cloud', `ID: ${user.uid}`);
+          } else {
+            // Primeira vez na nuvem: envia o estado atual (ou inicial) para criar o documento
+            await persistStateToCloud(user);
+          }
+        },
+        (error) => {
+          console.error('Erro no listener em tempo real:', error);
+          updateSyncBadge('local', 'Sem ligação à nuvem neste momento.');
+        }
+      );
+    }
+
+    async function initCloudSync() {
+      // Envolve saveState para agendar sincronização na nuvem sempre que há alteração local
+      const originalSaveState = window.saveState;
+      window.saveState = function wrappedSaveState() {
+        if (typeof originalSaveState === 'function') {
+          originalSaveState();
+        }
+        scheduleCloudSync();
+      };
+
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        updateSyncBadge('local', 'Guardado neste navegador (sem configuração na nuvem).');
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user || null;
+          if (currentUser) {
+            startRealtimeListener(currentUser);
+          } else if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+        });
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error('Erro ao inicializar sincronização na nuvem:', err);
+        updateSyncBadge('local', 'Guardado localmente neste navegador.');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
