@@ -2393,19 +2393,21 @@
     // =========================================================================
     // SINCRONIZAÇÃO NA NUVEM (ACESSO EM QUALQUER DISPOSITIVO)
     // =========================================================================
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'autobalcao-pro-app';
     const CLOUD_SETTINGS_KEY = 'autobalcao_cloud_settings_v1';
     let db = null;
     let auth = null;
+    let cloudApp = null;
     let currentUser = null;
     let unsubscribeSnapshot = null;
     let isApplyingRemoteState = false;
     let cloudSaveTimer = null;
     let activeWorkspaceCode = '';
+    let saveStateWrapped = false;
 
     function loadCloudSettings() {
       try {
@@ -2418,14 +2420,13 @@
 
     function parseFirebaseConfigInput(rawText) {
       let cleaned = String(rawText || '').trim();
-      // Permite colar tanto JSON puro como o bloco JS "const firebaseConfig = { ... };"
       const firstBrace = cleaned.indexOf('{');
       const lastBrace = cleaned.lastIndexOf('}');
       if (firstBrace >= 0 && lastBrace > firstBrace) {
         cleaned = cleaned.slice(firstBrace, lastBrace + 1);
       }
-      // Converte chaves sem aspas (formato JS do Firebase Console) para JSON válido
       cleaned = cleaned
+        .replace(/\/\/[^\n]*/g, '')
         .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
         .replace(/'/g, '"')
         .replace(/,\s*}/g, '}');
@@ -2467,20 +2468,28 @@
           rawConfig: JSON.stringify(parsed, null, 2)
         }));
         closeCloudModal();
+        updateSyncBadge('syncing', `A ligar à oficina ${code}...`);
         showToast('A ligar à nuvem...');
         await initCloudSync(true);
       } catch (err) {
         console.error(err);
-        showToast('Não foi possível ler o texto do Firebase. Copia o bloco {...} completo.');
+        showToast('Não foi possível ler o texto do Firebase. Cola o bloco {...} completo.');
       }
     };
 
-    window.disconnectCloudSettings = function disconnectCloudSettings() {
+    window.disconnectCloudSettings = async function disconnectCloudSettings() {
       localStorage.removeItem(CLOUD_SETTINGS_KEY);
       activeWorkspaceCode = '';
+      currentUser = null;
       if (unsubscribeSnapshot) {
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
+      }
+      if (cloudApp) {
+        try { await deleteApp(cloudApp); } catch (_) {}
+        cloudApp = null;
+        db = null;
+        auth = null;
       }
       updateSyncBadge('local', 'Nuvem desligada. Guardado apenas neste aparelho.');
       closeCloudModal();
@@ -2532,8 +2541,8 @@
 
     async function persistStateToCloud(user) {
       if (!user || !db || isApplyingRemoteState) return;
+      const label = activeWorkspaceCode ? `Oficina: ${activeWorkspaceCode}` : `ID: ${user.uid}`;
       try {
-        const label = activeWorkspaceCode ? `Oficina: ${activeWorkspaceCode}` : `Conta: ${user.uid}`;
         updateSyncBadge('syncing', label);
         const payload = {
           company: state.company,
@@ -2545,31 +2554,9 @@
         await setDoc(getWorkspaceDocRef(user.uid), payload, { merge: false });
         updateSyncBadge('cloud', label);
       } catch (err) {
-        console.error('Erro ao sincronizar com a nuvem:', err);
-        updateSyncBadge('local', 'Erro de permissão/ligação na nuvem.');
-      }
-    }
-
-    function getWorkspaceDocRef(uid) {
-      return doc(db, 'artifacts', appId, 'users', uid, 'workspace', 'main');
-    }
-
-    async function persistStateToCloud(user) {
-      if (!user || !db || isApplyingRemoteState) return;
-      try {
-        updateSyncBadge('syncing', `Conta: ${user.uid}`);
-        const payload = {
-          company: state.company,
-          hideMargins: Boolean(state.hideMargins),
-          notes: Array.isArray(state.notes) ? state.notes : [],
-          vehicles: Array.isArray(state.vehicles) ? state.vehicles : [],
-          updatedAt: new Date().toISOString()
-        };
-        await setDoc(getWorkspaceDocRef(user.uid), payload, { merge: false });
-        updateSyncBadge('cloud', `ID: ${user.uid}`);
-      } catch (err) {
-        console.error('Erro ao sincronizar com a nuvem:', err);
-        updateSyncBadge('local', 'Falha na nuvem; guardado localmente.');
+        console.error('Erro ao gravar no Firestore:', err);
+        updateSyncBadge('local', `Erro Firestore: ${err.code || 'permissão/regras'}`);
+        showToast('Erro na nuvem: verifica as regras do Firestore no Firebase.');
       }
     }
 
@@ -2631,18 +2618,16 @@
             applyCloudData(snap.data());
             updateSyncBadge('cloud', label);
           } else {
-            // Primeira vez na nuvem: envia o estado atual para criar o documento
             await persistStateToCloud(user);
           }
         },
         (error) => {
           console.error('Erro no listener em tempo real:', error);
-          updateSyncBadge('local', 'Sem ligação à nuvem neste momento.');
+          updateSyncBadge('local', `Erro nuvem: ${error.code || 'sem acesso'}`);
         }
       );
     }
 
-    let saveStateWrapped = false;
     async function initCloudSync(forceReinit = false) {
       if (!saveStateWrapped) {
         const originalSaveState = window.saveState;
@@ -2676,38 +2661,73 @@
       }
 
       try {
-        if (!db || forceReinit) {
-          const appName = activeWorkspaceCode ? `autobalcao-${activeWorkspaceCode}-${Date.now()}` : '[DEFAULT]';
-          const app = initializeApp(firebaseConfig, appName);
-          auth = getAuth(app);
-          db = getFirestore(app);
+        if (forceReinit) {
+          if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+          for (const appInstance of getApps()) {
+            try { await deleteApp(appInstance); } catch (_) {}
+          }
+          cloudApp = null;
+          db = null;
+          auth = null;
+        }
+
+        if (!cloudApp) {
+          cloudApp = getApps()[0] || initializeApp(firebaseConfig);
+          auth = getAuth(cloudApp);
+          db = getFirestore(cloudApp);
+        }
+
+        let authedUser = auth.currentUser;
+        if (!authedUser) {
+          if (!activeWorkspaceCode && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            authedUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            authedUser = cred.user;
+          }
+        }
+
+        currentUser = authedUser || null;
+        if (currentUser) {
+          startRealtimeListener(currentUser);
+          if (forceReinit) {
+            await persistStateToCloud(currentUser);
+            showToast(`Ligado à nuvem (${activeWorkspaceCode})!`);
+          }
         }
 
         onAuthStateChanged(auth, (user) => {
           currentUser = user || null;
-          if (currentUser) {
+          if (currentUser && !unsubscribeSnapshot) {
             startRealtimeListener(currentUser);
-          } else if (unsubscribeSnapshot) {
+          } else if (!currentUser && unsubscribeSnapshot) {
             unsubscribeSnapshot();
             unsubscribeSnapshot = null;
           }
         });
-
-        if (!activeWorkspaceCode && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
       } catch (err) {
         console.error('Erro ao inicializar sincronização na nuvem:', err);
-        updateSyncBadge('local', 'Verifica a configuração do Firebase.');
+        const code = err && err.code ? err.code : '';
+        if (code === 'auth/admin-restricted-operation' || code === 'auth/operation-not-allowed') {
+          updateSyncBadge('local', 'Ativa Login Anónimo no Firebase Auth.');
+          showToast('No Firebase, vai a Authentication > Anónimo e clica em Ativar.');
+        } else {
+          updateSyncBadge('local', `Erro nuvem: ${code || 'verifica config'}`);
+          showToast('Não foi possível ligar à nuvem. Verifica o Firebase.');
+        }
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', () => initCloudSync());
+    } else {
       initCloudSync();
-    });
+    }
   </script>
 </body>
 </html>
-        
+          
