@@ -133,6 +133,11 @@
 
       <!-- Ações Rápidas -->
       <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openCloudModal()" id="header-cloud-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition" title="Configurar sincronização entre PC e telemóvel">
+          <span>☁️</span>
+          <span class="hidden sm:inline">Nuvem</span>
+        </button>
+
         <button onclick="openCompanyModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition">
           <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
@@ -218,15 +223,15 @@
 
       <!-- Rodapé Sidebar: Estado de Gravação -->
       <div class="mt-6 pt-4 border-t border-stone-200/70 space-y-2">
-        <div id="sync-status-card" class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-3 flex items-start gap-2.5">
+        <button type="button" onclick="openCloudModal()" id="sync-status-card" class="w-full text-left bg-emerald-50/80 border border-emerald-200/70 hover:brightness-95 transition rounded-2xl p-3 flex items-start gap-2.5">
           <svg id="sync-status-icon" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
           </svg>
           <div class="min-w-0">
             <p id="sync-status-title" class="text-xs font-bold text-emerald-900">Sincronização ativa</p>
-            <p id="sync-status-desc" class="text-[11px] text-emerald-700/90 leading-snug break-all">A ligar à nuvem...</p>
+            <p id="sync-status-desc" class="text-[11px] text-emerald-700/90 leading-snug break-all">Clique para ligar à nuvem...</p>
           </div>
-        </div>
+        </button>
       </div>
     </aside>
 
@@ -299,58 +304,58 @@
             <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Cliente / Oficina *</label>
             <input id="v-client" type="text" required placeholder="Nome do cliente ou oficina" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
           </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Telemóvel</label>
-            <input id="v-phone" type="text" placeholder="Ex: 912 345 678" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
-          </div>
-        </div>
-
-        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-stone-100">
-          <button type="button" onclick="closeVehicleModal()" class="px-4 py-2.5 rounded-xl border border-stone-200 text-sm font-semibold text-stone-600 hover:bg-stone-50">
-            Cancelar
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm">
-            Guardar Viatura
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: DADOS DA EMPRESA (CABEÇALHO IMPRESSÃO / PARTILHA) -->
-  <div id="company-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-md overflow-hidden">
+  <!-- MODAL: SINCRONIZAÇÃO NA NUVEM (PC + CASA + TELEMÓVEL) -->
+  <div id="cloud-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl w-full max-w-lg overflow-hidden">
       <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-extrabold text-stone-900">Dados da Empresa</h3>
-          <p class="text-xs text-stone-500">Aparecem nos orçamentos impressos e resumos</p>
+          <h3 class="text-lg font-extrabold text-stone-900">☁️ Sincronizar PC, Casa e Telemóvel</h3>
+          <p class="text-xs text-stone-500">Partilha todas as viaturas e orçamentos em tempo real entre aparelhos</p>
         </div>
-        <button onclick="closeCompanyModal()" class="p-2 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700">
+        <button onclick="closeCloudModal()" class="p-2 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <form onsubmit="saveCompany(event)" class="p-6 space-y-3.5">
+
+      <form onsubmit="saveCloudSettings(event)" class="p-6 space-y-4">
+        <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-950 space-y-1">
+          <p class="font-bold">Como funciona:</p>
+          <p>Usa o mesmo <strong>Código da Oficina</strong> e a mesma configuração Firebase em cada aparelho. Tudo o que gravares num aparece logo nos outros.</p>
+        </div>
+
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Nome da Loja / Oficina</label>
-          <input id="c-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">1. Código da Oficina (PIN Partilhado) *</label>
+          <input
+            id="cloud-workspace-code"
+            type="text"
+            required
+            placeholder="Ex: OFICINA-2026"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-extrabold uppercase tracking-wider text-sm focus:border-brand-500 outline-none"
+          />
+          <p class="text-[11px] text-stone-400 mt-1">Inventa um código fácil de lembrar para usares no trabalho, em casa e no telemóvel.</p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">NIF</label>
-            <input id="c-nif" type="text" placeholder="Ex: 509123456" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Telefone / WhatsApp</label>
-            <input id="c-phone" type="text" placeholder="Ex: 910 000 000" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
-          </div>
-        </div>
+
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Morada / Localidade</label>
-          <input id="c-address" type="text" placeholder="Rua, Código Postal, Localidade" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:border-brand-500 outline-none" />
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">2. Configuração do Firebase (firebaseConfig) *</label>
+          <textarea
+            id="cloud-firebase-config"
+            rows="6"
+            required
+            placeholder='Cola aqui o texto do Firebase (ex: { "apiKey": "...", "authDomain": "...", "projectId": "..." })'
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono text-xs focus:border-brand-500 outline-none"
+          ></textarea>
         </div>
-        <div class="pt-3 flex justify-end gap-2 border-t border-stone-100">
-          <button type="button" onclick="closeCompanyModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Guardar</button>
+
+        <div class="pt-3 flex items-center justify-between gap-2 border-t border-stone-100">
+          <button type="button" onclick="disconnectCloudSettings()" class="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50/60 hover:bg-red-100 text-xs font-bold text-red-700">
+            Desligar Nuvem
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm">
+              Ligar e Sincronizar
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -2177,16 +2182,76 @@
             showToast('Ficheiro JSON inválido.');
             return;
           }
+
+          let normalizedVehicles = data.vehicles;
+          // Suporte automático para backups exportados do formato com "quotes" separado
+          if (Array.isArray(data.quotes)) {
+            normalizedVehicles = data.vehicles.map(v => {
+              const vQuotes = data.quotes
+                .filter(q => q.vehicleId === v.id)
+                .map(q => ({
+                  id: q.id || ('q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)),
+                  number: q.number || generateNextQuoteNumber(),
+                  date: (q.createdAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+                  status: q.status || 'Pendente',
+                  vatIncluded: Boolean(q.ivaIncluded),
+                  depositPaid: 0,
+                  notes: q.notes || '',
+                  items: (q.lines || []).map(l => {
+                    const basePrice = Number(l.unitPrice) || 0;
+                    const adjType = l.adjustmentType || 'desconto';
+                    const adjPct = Number(l.adjustmentPct) || 0;
+                    const pvp = adjType === 'margem'
+                      ? Number((basePrice * (1 + adjPct / 100)).toFixed(2))
+                      : Number((basePrice * (1 - adjPct / 100)).toFixed(2));
+                    const st = l.approvalStatus === 'aceite'
+                      ? 'Aceite'
+                      : l.approvalStatus === 'nao-aceite'
+                        ? 'Não aceite'
+                        : 'Pendente';
+                    return {
+                      id: l.id || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)),
+                      name: (l.description || '').trim(),
+                      ref: (l.reference || '').trim(),
+                      supplier: (l.supplier || '').trim(),
+                      delivery: (l.delivery || '').trim(),
+                      qty: Math.max(1, Number(l.quantity) || 1),
+                      unitPrice: pvp,
+                      costPrice: basePrice,
+                      adjustType: adjType === 'margem' ? 'marg' : 'desc',
+                      adjustValue: adjPct,
+                      acceptedStatus: st
+                    };
+                  })
+                }));
+
+              return {
+                id: v.id,
+                plate: (v.plate || '').trim().toUpperCase(),
+                plateColor: v.plateColor || 'white',
+                make: (v.brand || v.make || '').trim().toUpperCase(),
+                model: (v.model || '').trim(),
+                year: (v.year || '').trim(),
+                vin: (v.vin || '').trim().toUpperCase(),
+                client: (v.clientName || v.client || '').trim(),
+                phone: (v.clientPhone || v.phone || '').trim(),
+                updatedAt: (v.updatedAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+                quotes: vQuotes
+              };
+            });
+          }
+
           state = {
             company: { ...DEFAULT_STATE.company, ...(data.company || {}) },
             hideMargins: Boolean(data.hideMargins),
             notes: Array.isArray(data.notes) ? data.notes : [],
-            vehicles: data.vehicles
+            vehicles: normalizedVehicles
           };
           saveState();
           goHome();
-          showToast('Cópia de segurança importada com sucesso.');
+          showToast(`Cópia importada (${normalizedVehicles.length} viaturas).`);
         } catch (err) {
+          console.error(err);
           showToast('Erro ao ler o ficheiro JSON.');
         }
       };
@@ -2307,6 +2372,7 @@
         document.getElementById('backup-menu').classList.add('hidden');
         closeVehicleModal();
         closeCompanyModal();
+        if (typeof closeCloudModal === 'function') closeCloudModal();
       }
     });
 
@@ -2332,37 +2398,155 @@
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'autobalcao-pro-app';
+    const CLOUD_SETTINGS_KEY = 'autobalcao_cloud_settings_v1';
     let db = null;
     let auth = null;
     let currentUser = null;
     let unsubscribeSnapshot = null;
     let isApplyingRemoteState = false;
     let cloudSaveTimer = null;
+    let activeWorkspaceCode = '';
+
+    function loadCloudSettings() {
+      try {
+        const raw = localStorage.getItem(CLOUD_SETTINGS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function parseFirebaseConfigInput(rawText) {
+      let cleaned = String(rawText || '').trim();
+      // Permite colar tanto JSON puro como o bloco JS "const firebaseConfig = { ... };"
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      // Converte chaves sem aspas (formato JS do Firebase Console) para JSON válido
+      cleaned = cleaned
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, '}');
+      return JSON.parse(cleaned);
+    }
+
+    window.openCloudModal = function openCloudModal() {
+      const saved = loadCloudSettings();
+      document.getElementById('cloud-workspace-code').value = (saved && saved.workspaceCode) || activeWorkspaceCode || '';
+      document.getElementById('cloud-firebase-config').value = (saved && saved.rawConfig) || '';
+      document.getElementById('cloud-modal').classList.remove('hidden');
+    };
+
+    window.closeCloudModal = function closeCloudModal() {
+      document.getElementById('cloud-modal').classList.add('hidden');
+    };
+
+    window.saveCloudSettings = async function saveCloudSettings(e) {
+      e.preventDefault();
+      const code = (document.getElementById('cloud-workspace-code').value || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, '');
+      const rawConfig = (document.getElementById('cloud-firebase-config').value || '').trim();
+
+      if (!code || code.length < 3) {
+        showToast('Escolhe um Código da Oficina com pelo menos 3 letras/números.');
+        return;
+      }
+
+      try {
+        const parsed = parseFirebaseConfigInput(rawConfig);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('A configuração precisa de incluir apiKey e projectId.');
+          return;
+        }
+        localStorage.setItem(CLOUD_SETTINGS_KEY, JSON.stringify({
+          workspaceCode: code,
+          rawConfig: JSON.stringify(parsed, null, 2)
+        }));
+        closeCloudModal();
+        showToast('A ligar à nuvem...');
+        await initCloudSync(true);
+      } catch (err) {
+        console.error(err);
+        showToast('Não foi possível ler o texto do Firebase. Copia o bloco {...} completo.');
+      }
+    };
+
+    window.disconnectCloudSettings = function disconnectCloudSettings() {
+      localStorage.removeItem(CLOUD_SETTINGS_KEY);
+      activeWorkspaceCode = '';
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      updateSyncBadge('local', 'Nuvem desligada. Guardado apenas neste aparelho.');
+      closeCloudModal();
+      showToast('Sincronização na nuvem desligada.');
+    };
 
     function updateSyncBadge(mode, detailText) {
       const card = document.getElementById('sync-status-card');
       const title = document.getElementById('sync-status-title');
       const desc = document.getElementById('sync-status-desc');
+      const headerBtn = document.getElementById('header-cloud-btn');
       if (!card || !title || !desc) return;
 
       if (mode === 'cloud') {
-        card.className = 'bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3 flex items-start gap-2.5';
+        card.className = 'w-full text-left bg-emerald-50/90 border border-emerald-200/80 hover:brightness-95 transition rounded-2xl p-3 flex items-start gap-2.5';
         title.className = 'text-xs font-bold text-emerald-900';
         desc.className = 'text-[11px] text-emerald-700/90 leading-snug break-all';
         title.textContent = 'Nuvem ativa (Tempo real)';
-        desc.textContent = detailText || 'Sincronizado entre sessões e dispositivos.';
+        desc.textContent = detailText || 'Sincronizado entre dispositivos.';
+        if (headerBtn) {
+          headerBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-bold text-emerald-800 transition';
+          headerBtn.innerHTML = `<span>☁️</span><span class="hidden sm:inline">${escapeHtml(activeWorkspaceCode || 'Online')}</span>`;
+        }
       } else if (mode === 'syncing') {
-        card.className = 'bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3 flex items-start gap-2.5';
+        card.className = 'w-full text-left bg-amber-50/90 border border-amber-200/80 hover:brightness-95 transition rounded-2xl p-3 flex items-start gap-2.5';
         title.className = 'text-xs font-bold text-amber-900';
         desc.className = 'text-[11px] text-amber-700/90 leading-snug break-all';
         title.textContent = 'A sincronizar...';
         desc.textContent = detailText || 'A guardar alterações na nuvem.';
       } else {
-        card.className = 'bg-stone-100 border border-stone-200 rounded-2xl p-3 flex items-start gap-2.5';
+        card.className = 'w-full text-left bg-stone-100 border border-stone-200 hover:bg-stone-200/70 transition rounded-2xl p-3 flex items-start gap-2.5';
         title.className = 'text-xs font-bold text-stone-800';
         desc.className = 'text-[11px] text-stone-600 leading-snug break-all';
-        title.textContent = 'Modo local';
-        desc.textContent = detailText || 'Guardado neste navegador.';
+        title.textContent = 'Modo local (clica para ligar)';
+        desc.textContent = detailText || 'Guardado só neste aparelho.';
+        if (headerBtn) {
+          headerBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition';
+          headerBtn.innerHTML = `<span>☁️</span><span class="hidden sm:inline">Nuvem</span>`;
+        }
+      }
+    }
+
+    function getWorkspaceDocRef(uid) {
+      if (activeWorkspaceCode) {
+        return doc(db, 'autobalcao_workspaces', activeWorkspaceCode);
+      }
+      return doc(db, 'artifacts', appId, 'users', uid, 'workspace', 'main');
+    }
+
+    async function persistStateToCloud(user) {
+      if (!user || !db || isApplyingRemoteState) return;
+      try {
+        const label = activeWorkspaceCode ? `Oficina: ${activeWorkspaceCode}` : `Conta: ${user.uid}`;
+        updateSyncBadge('syncing', label);
+        const payload = {
+          company: state.company,
+          hideMargins: Boolean(state.hideMargins),
+          notes: Array.isArray(state.notes) ? state.notes : [],
+          vehicles: Array.isArray(state.vehicles) ? state.vehicles : [],
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(getWorkspaceDocRef(user.uid), payload, { merge: false });
+        updateSyncBadge('cloud', label);
+      } catch (err) {
+        console.error('Erro ao sincronizar com a nuvem:', err);
+        updateSyncBadge('local', 'Erro de permissão/ligação na nuvem.');
       }
     }
 
@@ -2439,14 +2623,15 @@
         unsubscribeSnapshot = null;
       }
       const docRef = getWorkspaceDocRef(user.uid);
+      const label = activeWorkspaceCode ? `Oficina: ${activeWorkspaceCode}` : `ID: ${user.uid}`;
       unsubscribeSnapshot = onSnapshot(
         docRef,
         async (snap) => {
           if (snap.exists()) {
             applyCloudData(snap.data());
-            updateSyncBadge('cloud', `ID: ${user.uid}`);
+            updateSyncBadge('cloud', label);
           } else {
-            // Primeira vez na nuvem: envia o estado atual (ou inicial) para criar o documento
+            // Primeira vez na nuvem: envia o estado atual para criar o documento
             await persistStateToCloud(user);
           }
         },
@@ -2457,26 +2642,46 @@
       );
     }
 
-    async function initCloudSync() {
-      // Envolve saveState para agendar sincronização na nuvem sempre que há alteração local
-      const originalSaveState = window.saveState;
-      window.saveState = function wrappedSaveState() {
-        if (typeof originalSaveState === 'function') {
-          originalSaveState();
-        }
-        scheduleCloudSync();
-      };
+    let saveStateWrapped = false;
+    async function initCloudSync(forceReinit = false) {
+      if (!saveStateWrapped) {
+        const originalSaveState = window.saveState;
+        window.saveState = function wrappedSaveState() {
+          if (typeof originalSaveState === 'function') {
+            originalSaveState();
+          }
+          scheduleCloudSync();
+        };
+        saveStateWrapped = true;
+      }
 
-      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-        updateSyncBadge('local', 'Guardado neste navegador (sem configuração na nuvem).');
+      const customSettings = loadCloudSettings();
+      let firebaseConfig = null;
+
+      if (customSettings && customSettings.rawConfig && customSettings.workspaceCode) {
+        try {
+          firebaseConfig = JSON.parse(customSettings.rawConfig);
+          activeWorkspaceCode = customSettings.workspaceCode;
+        } catch (_) {}
+      } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          firebaseConfig = JSON.parse(__firebase_config);
+          activeWorkspaceCode = '';
+        } catch (_) {}
+      }
+
+      if (!firebaseConfig) {
+        updateSyncBadge('local', 'Clica aqui para ligar ao telemóvel e casa.');
         return;
       }
 
       try {
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
+        if (!db || forceReinit) {
+          const appName = activeWorkspaceCode ? `autobalcao-${activeWorkspaceCode}-${Date.now()}` : '[DEFAULT]';
+          const app = initializeApp(firebaseConfig, appName);
+          auth = getAuth(app);
+          db = getFirestore(app);
+        }
 
         onAuthStateChanged(auth, (user) => {
           currentUser = user || null;
@@ -2488,14 +2693,14 @@
           }
         });
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        if (!activeWorkspaceCode && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
           await signInAnonymously(auth);
         }
       } catch (err) {
         console.error('Erro ao inicializar sincronização na nuvem:', err);
-        updateSyncBadge('local', 'Guardado localmente neste navegador.');
+        updateSyncBadge('local', 'Verifica a configuração do Firebase.');
       }
     }
 
@@ -2505,3 +2710,4 @@
   </script>
 </body>
 </html>
+        
