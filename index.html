@@ -1195,7 +1195,7 @@
       setCloudFeedback('A ligar ao Firebase e a sincronizar...', false);
 
       try {
-        const [{ initializeApp, getApps, getApp }, { getAuth, signInAnonymously }, { getFirestore, doc, getDoc, setDoc, onSnapshot }] = await Promise.all([
+        const [{ initializeApp, getApps }, { getAuth, signInAnonymously }, { getFirestore, doc, getDoc, setDoc, onSnapshot }] = await Promise.all([
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
           import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
@@ -1204,16 +1204,15 @@
         const appName = 'autobalcao-' + firebaseConfig.projectId;
         const existingApp = getApps().find(a => a.name === appName);
         const app = existingApp || initializeApp(firebaseConfig, appName);
-        const auth = getAuth(app);
-
-        try {
-          await signInAnonymously(auth);
-        } catch (authErr) {
-          throw new Error('Ative "Anónimo" em Firebase > Authentication > Sign-in method (ou regras de teste no Firestore). Detalhe: ' + (authErr.message || authErr));
-        }
-
         const db = getFirestore(app);
         cloudDbInstance = db;
+
+        try {
+          const auth = getAuth(app);
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          console.warn('Auth anónimo falhou ou desativado, a prosseguir diretamente com Firestore:', authErr);
+        }
 
         localStorage.setItem(CLOUD_SETTINGS_KEY, JSON.stringify({
           workspaceCode,
