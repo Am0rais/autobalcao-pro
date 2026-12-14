@@ -167,6 +167,13 @@
               </span>
               <span class="text-xs text-stone-400">+</span>
             </button>
+            <button type="button" id="nav-vehicles" onclick="navigate('vehicles')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-white hover:text-stone-900 transition">
+              <span class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                <span>Todas as Viaturas</span>
+              </span>
+              <span id="quick-access-vehicle-count" class="text-xs font-bold text-stone-400 tabular-nums">0</span>
+            </button>
           </nav>
         </div>
       </div>
@@ -621,8 +628,10 @@
 
     function renderSidebar() {
       const countEl = document.getElementById('sidebar-vehicle-count');
+      const quickCountEl = document.getElementById('quick-access-vehicle-count');
       const listEl = document.getElementById('recent-vehicles-list');
       const navDash = document.getElementById('nav-dashboard');
+      const navVeh = document.getElementById('nav-vehicles');
 
       if (navDash) {
         navDash.className = state.activeView === 'dashboard'
@@ -630,14 +639,21 @@
           : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-white hover:text-stone-900 transition';
       }
 
+      if (navVeh) {
+        navVeh.className = state.activeView === 'vehicles'
+          ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold bg-white text-stone-900 shadow-card border border-stone-200/70 transition'
+          : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-white hover:text-stone-900 transition';
+      }
+
       const sorted = [...state.vehicles].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
       if (countEl) countEl.textContent = String(sorted.length);
+      if (quickCountEl) quickCountEl.textContent = String(sorted.length);
 
       if (listEl) {
         if (sorted.length === 0) {
           listEl.innerHTML = `<div class="px-3 py-4 text-xs text-stone-400 bg-white/60 rounded-xl border border-dashed border-stone-200 text-center">Sem viaturas registadas</div>`;
         } else {
-          listEl.innerHTML = sorted.slice(0, 8).map(v => {
+          listEl.innerHTML = sorted.slice(0, 6).map(v => {
             const qCount = getQuotesByVehicle(v.id).length;
             const isActive = state.activeView === 'vehicle' && state.selectedVehicleId === v.id;
             return `
@@ -1220,12 +1236,18 @@
     function deleteQuote(quoteId) {
       const q = state.quotes.find(x => x.id === quoteId);
       if (!q) return;
-      const vid = q.vehicleId;
+      const vehId = q.vehicleId;
       state.quotes = state.quotes.filter(x => x.id !== quoteId);
-      if (state.selectedQuoteId === quoteId) state.selectedQuoteId = null;
+      if (state.selectedQuoteId === quoteId) {
+        state.selectedQuoteId = null;
+        if (state.activeView === 'quote') {
+          state.activeView = vehId ? 'vehicle' : 'dashboard';
+          state.selectedVehicleId = vehId || null;
+        }
+      }
       saveState();
-      navigate('vehicle', { vehicleId: vid });
-      showToast('Orçamento apagado');
+      renderAll();
+      showToast(`Orçamento ${q.number} apagado`);
     }
 
     let pendingDeleteVehicleId = null;
@@ -1241,7 +1263,7 @@
         return;
       }
       pendingDeleteVehicleId = vehicleId;
-      showToast(`Clique novamente em apagar para confirmar remoção de ${v.plate}`);
+      showToast(`Clique novamente para apagar a viatura ${v.plate}`);
       clearTimeout(pendingDeleteVehicleTimer);
       pendingDeleteVehicleTimer = setTimeout(() => {
         pendingDeleteVehicleId = null;
@@ -1251,7 +1273,6 @@
     function deleteVehicle(vehicleId) {
       const v = getVehicleById(vehicleId);
       if (!v) return;
-      const plate = v.plate;
       state.vehicles = state.vehicles.filter(x => x.id !== vehicleId);
       state.quotes = state.quotes.filter(q => q.vehicleId !== vehicleId);
       if (state.selectedVehicleId === vehicleId) {
@@ -1261,13 +1282,140 @@
       }
       saveState();
       renderAll();
-      showToast(`Viatura ${plate} apagada`);
+      showToast(`Viatura ${v.plate} apagada`);
+    }
+
+    function renderSearchView() {
+      const qStr = (state.searchQuery || '').trim().toLowerCase();
+      const matchedVehicles = state.vehicles.filter(v =>
+        (v.plate || '').toLowerCase().includes(qStr) ||
+        (v.make || '').toLowerCase().includes(qStr) ||
+        (v.model || '').toLowerCase().includes(qStr) ||
+        (v.vin || '').toLowerCase().includes(qStr) ||
+        (v.clientName || '').toLowerCase().includes(qStr)
+      );
+      const matchedQuotes = state.quotes.filter(q => {
+        const v = getVehicleById(q.vehicleId);
+        const matchHeader = (q.number || '').toLowerCase().includes(qStr) ||
+          (v?.plate || '').toLowerCase().includes(qStr) ||
+          (v?.clientName || '').toLowerCase().includes(qStr);
+        const matchItems = (q.items || []).some(i =>
+          (i.ref || '').toLowerCase().includes(qStr) ||
+          (i.desc || '').toLowerCase().includes(qStr)
+        );
+        return matchHeader || matchItems;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card flex items-center justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-extrabold text-stone-900">Resultados para "${escapeAttr(state.searchQuery)}"</h1>
+              <p class="text-xs text-stone-500 mt-1">${matchedVehicles.length} viatura(s) • ${matchedQuotes.length} orçamento(s)</p>
+            </div>
+            <button type="button" onclick="document.getElementById('global-search').value=''; handleSearch('');" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">Limpar pesquisa</button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card">
+            <h2 class="text-base font-bold text-stone-900 mb-3">Viaturas (${matchedVehicles.length})</h2>
+            ${matchedVehicles.length === 0 ? `<p class="text-xs text-stone-400">Nenhuma viatura encontrada.</p>` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${matchedVehicles.map(v => `
+                  <button type="button" onclick="navigate('vehicle', { vehicleId: '${v.id}' })" class="p-3.5 rounded-2xl border border-stone-200/80 hover:border-brand-300 hover:bg-brand-50/30 text-left transition flex items-center justify-between">
+                    <div>
+                      <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-stone-900 text-white">${v.plate}</span>
+                      <span class="text-xs font-bold text-stone-800 ml-2">${v.make || ''} ${v.model || ''}</span>
+                      <p class="text-xs text-stone-500 mt-1">${v.clientName || 'Sem cliente'}</p>
+                    </div>
+                    <span class="text-xs font-semibold text-brand-600">Abrir →</span>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card">
+            <h2 class="text-base font-bold text-stone-900 mb-3">Orçamentos e Peças (${matchedQuotes.length})</h2>
+            ${matchedQuotes.length === 0 ? `<p class="text-xs text-stone-400">Nenhum orçamento encontrado.</p>` : `
+              <div class="space-y-2.5">
+                ${matchedQuotes.map(q => {
+                  const v = getVehicleById(q.vehicleId);
+                  const t = calcQuoteTotals(q);
+                  return `
+                    <button type="button" onclick="navigate('quote', { vehicleId: '${q.vehicleId}', quoteId: '${q.id}' })" class="w-full p-3.5 rounded-2xl border border-stone-200/80 hover:border-brand-300 hover:bg-brand-50/30 transition flex items-center justify-between text-left">
+                      <div>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-stone-900 text-white">${v ? v.plate : 'S/ MATRÍCULA'}</span>
+                        <span class="text-xs font-bold text-stone-800 ml-2">${q.number}</span>
+                        <p class="text-xs text-stone-500 mt-1">${(q.items || []).map(i => i.desc).filter(Boolean).join(', ')}</p>
+                      </div>
+                      <span class="text-sm font-extrabold text-stone-900 tabular-nums">${formatEUR(t.totalAllLines)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllVehiclesView() {
+      const sorted = [...state.vehicles].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full mb-2">FROTA / REGISTOS</span>
+              <h1 class="text-2xl font-extrabold text-stone-900">Todas as Viaturas Criadas (${sorted.length})</h1>
+              <p class="text-xs text-stone-500 mt-1">Consulte todas as matrículas registadas no sistema e aceda aos respetivos orçamentos.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="navigate('dashboard')" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">← Voltar</button>
+              <button type="button" onclick="openNewVehicleModal()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-sm">+ Nova viatura</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card">
+            ${sorted.length === 0 ? `
+              <p class="text-sm text-stone-400 py-8 text-center">Ainda não existem viaturas criadas.</p>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                ${sorted.map(v => {
+                  const vQuotes = getQuotesByVehicle(v.id);
+                  const qCount = vQuotes.length;
+                  const pendingCount = vQuotes.filter(q => q.status === 'Pendente').length;
+                  const acceptedCount = vQuotes.filter(q => q.status === 'Aprovado' || q.status === 'Parcial').length;
+                  const rejectedCount = vQuotes.filter(q => q.status === 'Recusado').length;
+                  return `
+                    <div class="p-4 rounded-2xl border border-stone-200/80 hover:border-brand-300 hover:bg-brand-50/30 transition flex items-center justify-between gap-3">
+                      <button type="button" onclick="navigate('vehicle', { vehicleId: '${v.id}' })" class="flex-1 min-w-0 text-left">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-stone-900 text-white tracking-wider">${v.plate}</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 tabular-nums" title="Total de orçamentos">${qCount} orç.</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 tabular-nums" title="Orçamentos pendentes">${pendingCount}</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tabular-nums" title="Orçamentos aceites / parciais">${acceptedCount}</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 tabular-nums" title="Orçamentos recusados">${rejectedCount}</span>
+                        </div>
+                        <p class="text-sm font-bold text-stone-800 truncate">${v.make || ''} ${v.model || ''} ${v.year ? `(${v.year})` : ''}</p>
+                        <p class="text-xs text-stone-500 truncate mt-0.5">${v.clientName ? `Cliente: ${v.clientName}` : 'Sem cliente indicado'}</p>
+                      </button>
+                      <button type="button" onclick="requestDeleteVehicle('${v.id}')" class="shrink-0 p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold transition" title="Apagar viatura">🗑️</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
     }
 
     function renderMain() {
       const main = document.getElementById('main-view');
       if (!main) return;
       if (state.activeView === 'search') main.innerHTML = renderSearchView();
+      else if (state.activeView === 'vehicles') main.innerHTML = renderAllVehiclesView();
       else if (state.activeView === 'vehicle') main.innerHTML = renderVehicleView();
       else if (state.activeView === 'quote') main.innerHTML = renderQuoteView();
       else main.innerHTML = renderDashboard();
