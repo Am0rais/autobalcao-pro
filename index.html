@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8" />
@@ -232,10 +232,17 @@
         <button type="button" onclick="closeNewVehicleModal()" class="w-8 h-8 rounded-lg hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
       </div>
       <form onsubmit="submitNewVehicle(event)" class="p-6 space-y-4">
+        <div id="nv-duplicate-alert" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold">⚠️ Já existe uma viatura com esta matrícula!</p>
+            <p id="nv-duplicate-desc" class="text-amber-700 mt-0.5"></p>
+          </div>
+          <button type="button" id="nv-open-existing-btn" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold transition">Abrir ficha</button>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Matrícula *</label>
-            <input id="nv-plate" type="text" required placeholder="Ex: AB-12-CD" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm font-bold uppercase focus:outline-none focus:border-brand-400" />
+            <input id="nv-plate" type="text" required oninput="checkDuplicatePlateInput(this.value)" placeholder="Ex: AB-12-CD" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm font-bold uppercase focus:outline-none focus:border-brand-400" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Marca *</label>
@@ -1040,16 +1047,50 @@
     }
 
     function openNewVehicleModal() {
+      document.getElementById('nv-duplicate-alert')?.classList.add('hidden');
       document.getElementById('new-vehicle-modal')?.classList.remove('hidden');
       setTimeout(() => document.getElementById('nv-plate')?.focus(), 50);
     }
     function closeNewVehicleModal() {
+      document.getElementById('nv-duplicate-alert')?.classList.add('hidden');
       document.getElementById('new-vehicle-modal')?.classList.add('hidden');
+    }
+
+    function findExistingVehicleByPlate(plateStr) {
+      const target = normalizePlate(plateStr);
+      if (!target) return null;
+      return state.vehicles.find(v => normalizePlate(v.plate) === target) || null;
+    }
+
+    function checkDuplicatePlateInput(rawVal) {
+      const alertBox = document.getElementById('nv-duplicate-alert');
+      const descEl = document.getElementById('nv-duplicate-desc');
+      const openBtn = document.getElementById('nv-open-existing-btn');
+      if (!alertBox || !descEl || !openBtn) return;
+
+      const existing = findExistingVehicleByPlate(rawVal);
+      if (existing) {
+        descEl.textContent = `${existing.plate} • ${existing.make || ''} ${existing.model || ''}`.trim();
+        openBtn.onclick = () => {
+          closeNewVehicleModal();
+          navigate('vehicle', { vehicleId: existing.id });
+        };
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
     }
 
     function submitNewVehicle(e) {
       e.preventDefault();
       const plate = formatPlate(document.getElementById('nv-plate').value);
+      const existing = findExistingVehicleByPlate(plate);
+      if (existing) {
+        checkDuplicatePlateInput(plate);
+        showToast(`A matrícula ${existing.plate} já existe!`);
+        return;
+      }
+
       const make = document.getElementById('nv-make').value.trim().toUpperCase();
       const model = document.getElementById('nv-model').value.trim();
       const year = document.getElementById('nv-year').value.trim();
