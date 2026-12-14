@@ -525,7 +525,9 @@
       items.forEach(item => {
         const qty = Number(item.qty || 1);
         const unit = Number(item.sellPrice || 0);
-        const lineTotal = qty * unit;
+        const disc = Number(item.discountPct || 0);
+        const netUnit = unit * (1 - disc / 100);
+        const lineTotal = qty * netUnit;
         const costTotal = qty * Number(item.costPrice || 0);
         totalAllLines += lineTotal;
         totalCost += costTotal;
