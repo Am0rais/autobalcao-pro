@@ -661,7 +661,7 @@
                 <button type="button" onclick="navigate('vehicle', { vehicleId: '${v.id}' })" class="flex-1 min-w-0 flex items-center justify-between px-3 py-2 text-left">
                   <div class="min-w-0 flex items-center gap-2">
                     <span class="text-xs font-extrabold tracking-tight px-2 py-0.5 rounded bg-stone-900 text-white tabular-nums">${v.plate}</span>
-                    <span class="text-xs font-medium text-stone-500 truncate">${v.model || v.make || ''}</span>
+                    <span class="text-xs font-medium text-stone-500 truncate">${v.make || v.model || ''}</span>
                   </div>
                   <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 tabular-nums">${qCount}</span>
                 </button>
@@ -869,12 +869,16 @@
               <div class="flex flex-wrap items-center gap-2.5">
                 <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-stone-900 text-white tracking-wider">${vehicle ? vehicle.plate : 'S/ MATRÍCULA'}</span>
                 <h1 class="text-xl font-extrabold text-stone-900">${quote.number}</h1>
-                <select onchange="updateQuoteStatus('${quote.id}', this.value)" class="px-2.5 py-1 rounded-full text-xs font-bold border border-stone-200 bg-stone-50 text-stone-800 focus:outline-none focus:border-brand-400">
-                  <option value="Pendente" ${quote.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
-                  <option value="Parcial" ${quote.status === 'Parcial' ? 'selected' : ''}>Parcial</option>
-                  <option value="Aprovado" ${quote.status === 'Aprovado' ? 'selected' : ''}>Aprovado</option>
-                  <option value="Recusado" ${quote.status === 'Recusado' ? 'selected' : ''}>Recusado</option>
-                </select>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                  quote.status === 'Aprovado' ? 'bg-emerald-100 text-emerald-800' :
+                  quote.status === 'Parcial' ? 'bg-sky-100 text-sky-800' :
+                  quote.status === 'Recusado' ? 'bg-rose-100 text-rose-800' :
+                  'bg-amber-100 text-amber-800'
+                }">${quote.status}</span>
+                <div class="no-print inline-flex items-center gap-1 ml-1">
+                  <button type="button" onclick="setAllQuoteLinesStatus('${quote.id}', 'Aceite')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition" title="Marcar todas as peças como Aceites">✓ Aceitar Tudo</button>
+                  <button type="button" onclick="setAllQuoteLinesStatus('${quote.id}', 'Recusado')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition" title="Marcar todas as peças como Recusadas">✕ Recusar Tudo</button>
+                </div>
               </div>
               <p class="text-xs text-stone-500 mt-1.5">
                 ${vehicle ? `${vehicle.make || ''} ${vehicle.model || ''}`.trim() : ''}
@@ -955,7 +959,11 @@
                           <input type="number" step="0.1" value="${disc}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'discountPct', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
                         </td>
                         <td class="py-2 pr-2">
-                          <select onchange="updateQuoteLine('${quote.id}', '${item.id}', 'status', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs font-semibold focus:outline-none focus:border-brand-400">
+                          <select onchange="updateQuoteLine('${quote.id}', '${item.id}', 'status', this.value)" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold focus:outline-none focus:border-brand-400 ${
+                            item.status === 'Aceite' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+                            item.status === 'Recusado' ? 'bg-rose-50 border-rose-200 text-rose-800' :
+                            'bg-amber-50 border-amber-200 text-amber-800'
+                          }">
                             <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
                             <option value="Aceite" ${item.status === 'Aceite' ? 'selected' : ''}>Aceite</option>
                             <option value="Recusado" ${item.status === 'Recusado' ? 'selected' : ''}>Recusado</option>
@@ -1002,13 +1010,33 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function updateQuoteStatus(quoteId, newStatus) {
+    function syncQuoteStatusFromItems(quote) {
+      const items = Array.isArray(quote.items) ? quote.items : [];
+      if (items.length === 0) {
+        quote.status = 'Pendente';
+        return;
+      }
+      const accepted = items.filter(i => i.status === 'Aceite').length;
+      const rejected = items.filter(i => i.status === 'Recusado').length;
+      if (accepted === items.length) {
+        quote.status = 'Aprovado';
+      } else if (rejected === items.length) {
+        quote.status = 'Recusado';
+      } else if (accepted > 0) {
+        quote.status = 'Parcial';
+      } else {
+        quote.status = 'Pendente';
+      }
+    }
+
+    function setAllQuoteLinesStatus(quoteId, newStatus) {
       const q = state.quotes.find(x => x.id === quoteId);
       if (!q) return;
-      q.status = newStatus;
+      (q.items || []).forEach(i => { i.status = newStatus; });
+      syncQuoteStatusFromItems(q);
       saveState();
       renderAll();
-      showToast(`Orçamento marcado como ${newStatus}`);
+      showToast(`Todas as peças marcadas como ${newStatus} (${q.status})`);
     }
 
     function updateQuoteVat(quoteId, vatRate) {
@@ -1058,16 +1086,21 @@
         item[field] = rawVal;
       }
 
+      if (field === 'status') {
+        syncQuoteStatusFromItems(q);
+      }
+
       saveState();
-      renderMain();
+      renderAll();
     }
 
     function deleteQuoteLine(quoteId, itemId) {
       const q = state.quotes.find(x => x.id === quoteId);
       if (!q) return;
       q.items = (q.items || []).filter(i => i.id !== itemId);
+      syncQuoteStatusFromItems(q);
       saveState();
-      renderMain();
+      renderAll();
       showToast('Linha removida');
     }
 
@@ -1516,8 +1549,9 @@
       if (!q) return;
       q.items = q.items || [];
       q.items.push({ id: 'item-' + Date.now().toString(36), ref: '', desc: 'Nova peça', origin: 'Concorrência', supplier: '', delivery: '', qty: 1, costPrice: 0, discountPct: 0, sellPrice: 0, status: 'Pendente' });
+      syncQuoteStatusFromItems(q);
       saveState();
-      renderMain();
+      renderAll();
     }
 
     function updateLineStatus(quoteId, itemId, newStatus) {
