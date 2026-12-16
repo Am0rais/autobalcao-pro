@@ -36,195 +36,371 @@
   <style>
     @media print {
       .no-print { display: none !important; }
-      body { background: #ffffff !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
       .print-shadow-none { box-shadow: none !important; border: 1px solid #e5e7eb !important; }
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Barra lateral retrátil estilo Portal Peças */
+    #left-rail {
+      width: 64px;
+      transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #left-rail.expanded,
+    #left-rail:hover {
+      width: 230px;
+    }
+    #left-rail .rail-label {
+      opacity: 0;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+    #left-rail.expanded .rail-label,
+    #left-rail:hover .rail-label {
+      opacity: 1;
+    }
   </style>
 </head>
-<body class="bg-[#FAF8F5] text-stone-800 antialiased selection:bg-brand-100 selection:text-brand-700 min-h-screen flex flex-col">
+<body class="bg-[#182C49] text-slate-900 antialiased selection:bg-orange-200 selection:text-orange-950 min-h-screen flex flex-col">
 
-  <!-- TOP HEADER -->
-  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200/80">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Marca -->
-      <div class="flex items-center gap-3 shrink-0">
-        <button onclick="navigate('dashboard')" class="flex items-center gap-2.5 text-left group focus:outline-none">
-          <div class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-600 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <!-- TOP HEADER AZUL MARINHO PROFUNDO (#0E192D) -->
+  <header class="no-print sticky top-0 z-40 bg-[#0E192D] text-white border-b border-white/10 shadow-md">
+    <div class="w-full px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+      <!-- Esquerda: Botão MENU + Logótipo + Links Rápidos -->
+      <div class="flex items-center gap-4 shrink-0">
+        <button type="button" onclick="toggleLeftRail()" class="flex items-center gap-2 text-xs font-extrabold tracking-wider uppercase text-white/90 hover:text-orange-400 px-2 py-1.5 rounded transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>MENU</span>
+        </button>
+
+        <button type="button" onclick="navigate('dashboard')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-8 h-8 rounded-lg bg-[#E86C1F] text-white flex items-center justify-center shadow-sm group-hover:bg-orange-500 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
             </svg>
           </div>
-          <div>
+          <div class="leading-tight">
             <div class="flex items-center gap-1.5">
-              <span class="font-extrabold tracking-tight text-stone-900 text-base sm:text-lg">AutoBalcão</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-100 text-brand-700">PRO</span>
+              <span class="font-extrabold tracking-wide text-white text-sm sm:text-base uppercase">AUTOBALCÃO</span>
+              <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-[#E86C1F] text-white uppercase">PRO</span>
             </div>
-            <p class="text-[11px] text-stone-400 hidden sm:block leading-none mt-0.5">ORÇAMENTOS POR MATRÍCULA</p>
+            <span class="hidden sm:block text-[9px] font-bold tracking-widest text-orange-400 uppercase">PEÇAS AUTO</span>
           </div>
         </button>
+
+        <nav class="hidden lg:flex items-center gap-5 ml-3 text-xs font-bold tracking-wider uppercase">
+          <button type="button" onclick="navigate('dashboard')" class="text-white/90 hover:text-orange-400 transition">ORÇAMENTOS</button>
+          <button type="button" onclick="navigate('vehicles')" class="text-white/90 hover:text-orange-400 transition">VIATURAS</button>
+          <button type="button" onclick="openNewVehicleModal()" class="text-white/90 hover:text-orange-400 transition">+ NOVA MATRÍCULA</button>
+          <button type="button" onclick="openCloudModal()" class="text-white/90 hover:text-orange-400 transition">NUVEM</button>
+          <button type="button" onclick="openCompanyModal()" class="text-white/90 hover:text-orange-400 transition">CONFIGURAÇÕES</button>
+        </nav>
       </div>
 
-      <!-- Barra de Pesquisa Global -->
-      <div class="flex-1 max-w-xl mx-2">
-        <div class="relative">
-          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            id="global-search"
-            type="text"
-            oninput="handleSearch(this.value)"
-            placeholder="Pesquisar matrícula, referência OEM/concorrência, peça ou cliente..."
-            class="w-full bg-stone-100/80 hover:bg-stone-100 focus:bg-white text-sm text-stone-800 placeholder-stone-400 pl-10 pr-16 py-2 rounded-xl border border-transparent focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 transition"
-          />
-          <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-medium text-stone-400 bg-white border border-stone-200/80 rounded-md px-1.5 py-0.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-            Ctrl K
-          </span>
-        </div>
-      </div>
-
-      <!-- Ações Rápidas -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="openCloudModal()" id="header-cloud-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition" title="Sincronizar entre PC do trabalho, casa e telemóvel">
-          <span>☁️</span>
-          <span class="hidden sm:inline">Nuvem</span>
+      <!-- Direita: Ocultar Margens + Assistente + Empresa + Viaturas -->
+      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+        <button type="button" onclick="toggleHideMargins()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-bold uppercase tracking-wider text-white transition" title="Ocultar ou mostrar margens internas">
+          <span id="header-margin-icon">👁️</span>
+          <span>OCULTAR MARGENS</span>
         </button>
 
-        <button type="button" onclick="openCompanyModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition">
-          <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-          <span>Empresa</span>
+        <button type="button" onclick="toggleAiDrawer(true)" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/90 hover:text-orange-400 transition">
+          <span>APOIO BALCÃO</span>
         </button>
 
-        <!-- Menu Backup -->
-        <div class="relative">
-          <button type="button" onclick="toggleBackupMenu(event)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition">
-            <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span class="hidden sm:inline">Backup</span>
-          </button>
-          <div id="backup-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-float border border-stone-200/90 py-1.5 z-40">
-            <button type="button" onclick="exportBackupJSON(); closeBackupMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-2.5">
-              <span>💾</span> Exportar Cópia (JSON)
-            </button>
-            <label class="w-full px-3.5 py-2 text-left text-xs font-medium text-stone-700 hover:bg-stone-50 flex items-center gap-2.5 cursor-pointer">
-              <span>📂</span> Importar Cópia (JSON)
-              <input type="file" accept=".json,application/json" onchange="importBackupJSON(event); closeBackupMenu();" class="hidden" />
-            </label>
-            <div class="my-1 border-t border-stone-100"></div>
-            <button type="button" onclick="resetDemoData(); closeBackupMenu();" class="w-full px-3.5 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5">
-              <span>🔄</span> Repor Dados Exemplo
-            </button>
-          </div>
-        </div>
+        <button type="button" onclick="openCompanyModal()" class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162945] border border-white/10 text-[11px] font-bold uppercase tracking-wider text-white/95 hover:border-orange-400/50 transition">
+          <span>👤</span>
+          <span id="header-company-name" class="max-w-[150px] truncate">AUTOBALCÃO</span>
+        </button>
 
-        <button type="button" onclick="openNewVehicleModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Nova viatura</span>
+        <button type="button" onclick="navigate('vehicles')" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#162945] hover:bg-[#1e375c] border border-white/10 text-white transition" title="Total de Viaturas">
+          <span class="text-sm">🚗</span>
+          <span id="header-vehicle-count" class="text-xs font-extrabold text-orange-400 tabular-nums">0</span>
+          <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400" title="Estado Nuvem"></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL (SIDEBAR + ÁREA DINÂMICA) -->
-  <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+  <!-- CORPO PRINCIPAL (RAIL LATERAL ESCURO + CONTEÚDO AZUL ARDÓSIA) -->
+  <div class="flex-1 flex min-h-0 relative">
 
-    <!-- SIDEBAR ESQUERDA -->
-    <aside class="no-print w-full lg:w-72 shrink-0 flex flex-col justify-between">
-      <div class="space-y-6">
-        <!-- Viaturas Recentes -->
-        <div>
-          <div class="flex items-center justify-between px-1 mb-2.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">VIATURAS RECENTES</span>
-            <span id="sidebar-vehicle-count" class="text-[11px] font-bold text-stone-500 bg-stone-200/70 px-2 py-0.5 rounded-full tabular-nums">0</span>
-          </div>
-          <div id="recent-vehicles-list" class="space-y-1.5"></div>
-        </div>
+    <!-- RAIL LATERAL ESQUERDO (#0E192D) RETRÁTIL -->
+    <aside id="left-rail" class="no-print bg-[#0E192D] text-white/85 border-r border-white/10 shrink-0 flex flex-col justify-between overflow-hidden z-30 select-none">
+      <div class="py-2 space-y-1 px-1.5">
+        <button type="button" onclick="navigate('dashboard')" class="w-full py-2.5 px-2 rounded-lg bg-[#2B4D76]/60 hover:bg-[#2B4D76] text-white flex items-center gap-3 transition text-left" title="Dashboard">
+          <span class="w-8 text-center text-base shrink-0">📊</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Dashboard</span>
+        </button>
 
-        <!-- Acesso Rápido -->
-        <div>
-          <div class="px-1 mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">ACESSO RÁPIDO</span>
-          </div>
-          <nav class="space-y-1">
-            <button type="button" id="nav-dashboard" onclick="navigate('dashboard')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition">
-              <span class="flex items-center gap-2.5">
-                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-                <span>Dashboard &amp; Notas</span>
-              </span>
-              <span class="text-xs font-normal text-stone-400">Início</span>
-            </button>
-            <button type="button" onclick="openNewVehicleModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-white hover:text-stone-900 transition">
-              <span class="flex items-center gap-2.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>Registar Matrícula</span>
-              </span>
-              <span class="text-xs text-stone-400">+</span>
-            </button>
-            <button type="button" id="nav-vehicles" onclick="navigate('vehicles')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-white hover:text-stone-900 transition">
-              <span class="flex items-center gap-2.5">
-                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                <span>Todas as Viaturas</span>
-              </span>
-              <span id="quick-access-vehicle-count" class="text-xs font-bold text-stone-400 tabular-nums">0</span>
-            </button>
-          </nav>
-        </div>
+        <button type="button" onclick="openNewVehicleModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Pesquisa / Nova Matrícula">
+          <span class="w-8 text-center text-base shrink-0">🔍</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Nova Matrícula</span>
+        </button>
+
+        <button type="button" onclick="navigate('vehicles')" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Todas as Viaturas">
+          <span class="w-8 text-center text-base shrink-0">🚗</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Viaturas</span>
+        </button>
+
+        <button type="button" onclick="toggleAiDrawer(true)" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Assistente IA">
+          <span class="w-8 text-center text-base shrink-0">✨</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Assistente IA</span>
+        </button>
+
+        <button type="button" onclick="openCloudModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Sincronização Nuvem">
+          <span class="w-8 text-center text-base shrink-0">☁️</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Nuvem / Sync</span>
+        </button>
+
+        <button type="button" onclick="openCompanyModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Empresa">
+          <span class="w-8 text-center text-base shrink-0">🏢</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Empresa</span>
+        </button>
+
+        <button type="button" onclick="exportBackupJSON()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Exportar Backup JSON">
+          <span class="w-8 text-center text-base shrink-0">💾</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Exportar JSON</span>
+        </button>
+
+        <label class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left cursor-pointer" title="Importar Backup JSON">
+          <span class="w-8 text-center text-base shrink-0">📂</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Importar JSON</span>
+          <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+        </label>
       </div>
 
-      <!-- Rodapé Sidebar: Estado Nuvem / Gravação -->
-      <div class="mt-6 pt-4 border-t border-stone-200/70 space-y-2">
-        <button type="button" onclick="openCloudModal()" id="sync-status-card" class="w-full text-left bg-emerald-50/80 border border-emerald-200/70 hover:brightness-95 transition rounded-2xl p-3 flex items-start gap-2.5">
-          <svg id="sync-status-icon" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-          </svg>
-          <div class="min-w-0">
-            <p id="sync-status-title" class="text-xs font-bold text-emerald-900">Gravação local ativa</p>
-            <p id="sync-status-desc" class="text-[11px] text-emerald-700/90 leading-snug break-all">Clique aqui para ligar à Nuvem</p>
+      <!-- Estado Nuvem compacto no rodapé do rail -->
+      <div class="p-2 border-t border-white/10">
+        <button type="button" onclick="openCloudModal()" id="sync-status-card" class="w-full rounded-lg bg-white/10 hover:bg-white/15 p-2 flex items-center gap-2.5 text-left transition">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mx-auto"></span>
+          <div class="rail-label min-w-0">
+            <p id="sync-status-title" class="text-[11px] font-bold text-white truncate">Gravação local</p>
+            <p id="sync-status-desc" class="text-[10px] text-white/70 truncate">Ligar à Nuvem</p>
           </div>
         </button>
       </div>
     </aside>
 
     <!-- ÁREA PRINCIPAL DINÂMICA -->
-    <main id="main-view" class="flex-1 min-w-0"></main>
+    <main id="main-view" class="flex-1 min-w-0 p-4 sm:p-5 pb-24"></main>
+  </div>
+          <span class="font-extrabold tracking-wide text-white text-base sm:text-lg uppercase">AUTOBALCÃO</span>
+        </button>
+
+        <nav class="hidden lg:flex items-center gap-5 ml-4 text-xs font-bold tracking-wider uppercase">
+          <button type="button" onclick="navigate('dashboard')" class="text-white/90 hover:text-orange-400 transition">PAINEL</button>
+          <button type="button" onclick="navigate('vehicles')" class="text-white/90 hover:text-orange-400 transition">VIATURAS</button>
+          <button type="button" onclick="openNewVehicleModal()" class="inline-flex items-center gap-1.5 text-white hover:text-orange-300 transition">
+            <span>+ NOVA MATRÍCULA</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-blue-600 to-indigo-500 text-white shadow-sm">RÁPIDO</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Direita: Ocultar Margem + Nuvem + Empresa + Viaturas -->
+      <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+        <!-- Toggle Ocultar Margens estilo "Ocultar Preços" -->
+        <button type="button" onclick="toggleHideMargins()" class="hidden sm:flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white/90 hover:text-white transition" title="Ocultar ou mostrar margens internas">
+          <span class="w-7 h-4 rounded-full p-0.5 transition flex items-center ${state?.hideMargins ? 'bg-orange-500 justify-end' : 'bg-white/25 justify-start'}" id="header-margin-pill">
+            <span class="w-3 h-3 rounded-full bg-white block"></span>
+          </span>
+          <span class="text-left leading-tight">OCULTAR<br>MARGEM</span>
+        </button>
+
+        <button type="button" onclick="openCloudModal()" id="header-cloud-btn" class="flex flex-col items-center justify-center text-white/90 hover:text-orange-400 transition" title="Sincronizar na Nuvem">
+          <span class="text-sm leading-none">☁️</span>
+          <span id="header-cloud-label" class="text-[10px] font-bold uppercase tracking-wider mt-1">NUVEM</span>
+        </button>
+
+        <button type="button" onclick="openCompanyModal()" class="hidden md:flex flex-col items-center justify-center text-white/90 hover:text-orange-400 transition" title="Dados do Balcão">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+          </svg>
+          <span class="text-[10px] font-bold uppercase tracking-wider mt-1">BALCÃO</span>
+        </button>
+
+        <button type="button" onclick="navigate('vehicles')" class="flex flex-col items-center justify-center text-white/90 hover:text-orange-400 transition" title="Total de Viaturas">
+          <div class="relative">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10h10zm0 0h6v-5l-3-3h-3v8z" />
+            </svg>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider mt-1"><span id="header-vehicle-count">0</span> VIATURAS</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CORPO PRINCIPAL (RAIL LATERAL ESCURO + CONTEÚDO AZUL ARDÓSIA) -->
+  <div class="flex-1 flex min-h-0 relative">
+
+    <!-- RAIL LATERAL ESQUERDO (#131144) RETRÁTIL -->
+    <aside id="left-rail" class="no-print bg-[#131144] text-white/85 border-r border-white/10 shrink-0 flex flex-col justify-between overflow-hidden z-30 select-none">
+      <div class="py-2 divide-y divide-white/10">
+        <button type="button" onclick="navigate('dashboard')" class="w-full h-12 px-4 flex items-center gap-3.5 hover:bg-white/10 hover:text-orange-400 transition text-left" title="Dashboard & Notas">
+          <span class="w-6 text-center text-base shrink-0">🏠</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">PAINEL BALCÃO</span>
+        </button>
+
+        <button type="button" onclick="openNewVehicleModal()" class="w-full h-12 px-4 flex items-center gap-3.5 hover:bg-white/10 hover:text-orange-400 transition text-left" title="Nova Viatura">
+          <span class="w-6 text-center text-base shrink-0">🚗</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">NOVA VIATURA</span>
+        </button>
+
+        <button type="button" onclick="navigate('vehicles')" class="w-full h-12 px-4 flex items-center gap-3.5 hover:bg-white/10 hover:text-orange-400 transition text-left" title="Todas as Viaturas">
+          <span class="w-6 text-center text-base shrink-0">📋</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">TODAS VIATURAS</span>
+        </button>
+
+        <button type="button" onclick="toggleAiDrawer(true)" class="w-full h-12 px-4 flex items-center gap-3.5 hover:bg-white/10 hover:text-orange-400 transition text-left" title="Assistente IA Balcão">
+          <span class="w-6 text-center text-base shrink-0">✨</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">ASSISTENTE IA</span>
+        </button>
+
+        <button type="button" onclick="openCloudModal()" class="w-full h-12 px-4 flex items-center gap-3.5 hover:bg-white/10 hover:text-orange-400 transition text-left" title="Sincronização Nuvem">
+          <span class="w-6 text-center text-base shrink-0">☁️</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">NUVEM / SYNC</span>
+        </button>
+
+        <button type="button" onclick="openCompanyModal()" class="w-full h-12 px-4 flex items-center gap-3.5 hover:bg-white/10 hover:text-orange-400 transition text-left" title="Dados da Empresa">
+          <span class="w-6 text-center text-base shrink-0">🏢</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">EMPRESA</span>
+        </button>
+
+        <button type="button" onclick="exportBackupJSON()" class="w-full h-12 px-4 flex items-center gap-3.5 hover:bg-white/10 hover:text-orange-400 transition text-left" title="Exportar Backup JSON">
+          <span class="w-6 text-center text-base shrink-0">💾</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">EXPORTAR JSON</span>
+        </button>
+
+        <label class="w-full h-12 px-4 flex items-center gap-3.5 hover:bg-white/10 hover:text-orange-400 transition text-left cursor-pointer" title="Importar Backup JSON">
+          <span class="w-6 text-center text-base shrink-0">📂</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">IMPORTAR JSON</span>
+          <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Estado Nuvem compacto no rodapé do rail -->
+      <div class="p-2.5 border-t border-white/10">
+        <button type="button" onclick="openCloudModal()" id="sync-status-card" class="w-full rounded-lg bg-white/10 hover:bg-white/15 p-2 flex items-center gap-2.5 text-left transition">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+          <div class="rail-label min-w-0">
+            <p id="sync-status-title" class="text-[11px] font-bold text-white truncate">Gravação local</p>
+            <p id="sync-status-desc" class="text-[10px] text-white/70 truncate">Ligar à Nuvem</p>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL DINÂMICA -->
+    <main id="main-view" class="flex-1 min-w-0 p-4 sm:p-6 pb-24"></main>
   </div>
 
-  <!-- MODAL: SINCRONIZAÇÃO NA NUVEM (FIREBASE) -->
-  <div id="cloud-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-float border border-stone-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+  <!-- WIDGET FLUTUANTE ASSISTENTE IA (CANTO INFERIOR DIREITO ESTILO EUROMAIS) -->
+  <div id="ai-floating-bubble" class="no-print fixed bottom-4 right-4 z-40 flex items-end gap-2.5">
+    <div id="ai-greeting-pill" class="hidden sm:flex items-center gap-3 bg-white text-slate-900 rounded-2xl shadow-float border border-slate-200 px-4 py-2.5 relative">
+      <button type="button" onclick="document.getElementById('ai-greeting-pill').classList.add('hidden')" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 text-[10px] font-bold flex items-center justify-center -ml-1">✕</button>
+      <button type="button" onclick="toggleAiDrawer(true)" class="text-left">
+        <p class="text-xs font-extrabold text-slate-900">Olá, <span id="bubble-company-name">BALCÃO AUTO</span>! 👋</p>
+        <p class="text-[11px] text-slate-500">Em que posso ajudar nas peças?</p>
+      </button>
+    </div>
+    <button type="button" onclick="toggleAiDrawer(true)" class="relative w-14 h-14 rounded-full bg-gradient-to-br from-[#131144] to-[#2B4D76] border-2 border-white shadow-float flex items-center justify-center text-2xl hover:scale-105 transition" title="Abrir Assistente IA do Balcão">
+      <span>👩‍🔧</span>
+      <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#E86C1F] text-white text-[10px] flex items-center justify-center shadow">💬</span>
+    </button>
+  </div>
+
+  <!-- PAINEL LATERAL DIREITO DE CHAT IA (ESTILO DRAWER DA FOTO 3) -->
+  <div id="ai-drawer" class="no-print hidden fixed inset-y-0 right-0 z-50 w-full sm:w-[400px] bg-gradient-to-b from-slate-50 via-white to-slate-100 shadow-2xl border-l border-slate-200 flex flex-col">
+    <!-- Cabeçalho Drawer IA -->
+    <div class="p-4 border-b border-slate-200/80 bg-white flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-[#131144] text-white flex items-center justify-center text-2xl shadow-sm shrink-0">👩‍🔧</div>
         <div>
-          <h3 class="text-base font-bold text-stone-900">☁️ Sincronizar na Nuvem (PC, Casa e Telemóvel)</h3>
-          <p class="text-xs text-stone-500">Use o mesmo Código da Oficina em todos os aparelhos.</p>
-        </div>
-        <button type="button" onclick="closeCloudModal()" class="w-8 h-8 rounded-lg hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
-      </div>
-      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Código da Oficina / Sala</label>
-          <input id="cloud-workspace-code" type="text" placeholder="Ex: OFICINA-2026" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm font-semibold uppercase focus:outline-none focus:border-brand-400" />
-          <p class="text-[11px] text-stone-400 mt-1">Escreva o mesmo código no PC e no telemóvel para partilharem os mesmos dados.</p>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Configuração Firebase (`firebaseConfig`)</label>
-          <textarea id="cloud-firebase-config" rows="7" placeholder='Cole aqui o bloco firebaseConfig (JSON ou JS)' class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs font-mono focus:outline-none focus:border-brand-400"></textarea>
-        </div>
-        <div id="cloud-feedback" class="hidden text-xs rounded-xl p-3 font-medium"></div>
-      </div>
-      <div class="px-6 py-4 bg-stone-50 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onclick="disconnectCloud()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-600 transition">Desligar Nuvem</button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700 transition">Fechar</button>
-          <button type="button" onclick="connectAndSyncCloud()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-xs font-semibold text-white transition">Ligar e Sincronizar</button>
+          <div class="flex items-center gap-1.5">
+            <h3 class="text-base font-extrabold text-slate-900">Assistente Balcão</h3>
+            <span class="text-indigo-500 text-sm">✨</span>
+          </div>
+          <p class="text-[11px] text-slate-500">Apoio técnico &amp; extração de peças</p>
+          <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> online
+          </span>
         </div>
       </div>
+      <button type="button" onclick="toggleAiDrawer(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">✕</button>
+    </div>
+
+    <!-- Cartão de Contexto Ativo -->
+    <div class="px-4 pt-3 space-y-2.5">
+      <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+        <p id="ai-context-subtitle" class="text-xs font-bold text-slate-800 truncate">Contexto: Balcão Geral</p>
+        <button type="button" onclick="toggleAiKeyBox()" class="text-[10px] font-bold text-indigo-600 hover:underline shrink-0">🔑 API Key</button>
+      </div>
+
+      <!-- Caixa API Key Opcional -->
+      <div id="ai-key-box" class="hidden p-3 rounded-xl bg-white border border-slate-200 space-y-2 shadow-sm">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Chave API Google Gemini (GitHub Pages)</label>
+        <div class="flex gap-1.5">
+          <input id="ai-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-indigo-400" />
+          <button type="button" onclick="saveAiApiKey()" class="px-3 py-1.5 rounded-lg bg-[#131144] text-white text-xs font-bold">OK</button>
+        </div>
+      </div>
+
+      <!-- Seletor de Modo -->
+      <div class="grid grid-cols-4 gap-1 p-1 bg-slate-200/70 rounded-xl">
+        <button type="button" id="ai-tab-extract" onclick="setAiMode('extract')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#131144] text-white shadow-sm transition">📋 Pedido</button>
+        <button type="button" id="ai-tab-photo" onclick="setAiMode('photo')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 hover:text-slate-900 transition">📷 Foto/VIN</button>
+        <button type="button" id="ai-tab-tech" onclick="setAiMode('tech')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 hover:text-slate-900 transition">🔧 Técnica</button>
+        <button type="button" id="ai-tab-upsell" onclick="setAiMode('upsell')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 hover:text-slate-900 transition">💡 Sugerir</button>
+      </div>
+    </div>
+
+    <!-- Área Central de Conversa / Prompts Sugeridos -->
+    <div class="flex-1 p-4 overflow-y-auto space-y-3">
+      <div id="ai-photo-wrapper" class="hidden">
+        <label class="flex flex-col items-center justify-center p-3.5 border-2 border-dashed border-indigo-300 rounded-xl bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+          <span class="text-xs font-bold text-[#131144]">📷 Carregar foto da peça, referência ou livrete</span>
+          <span id="ai-photo-filename" class="text-[11px] text-slate-500 mt-0.5">JPG, PNG ou WebP</span>
+          <input id="ai-photo-input" type="file" accept="image/*" onchange="handleAiPhotoSelect(event)" class="hidden" />
+        </label>
+      </div>
+
+      <p class="text-[11px] text-center text-slate-500">Experimente um atalho rápido ou escreva em baixo:</p>
+
+      <div class="flex flex-col items-end gap-2">
+        <button type="button" onclick="applyAiQuickPrompt('extract', '1 filtro oleo, 1 filtro ar, 1 jogo pastilhas frente')" class="px-3.5 py-2 rounded-2xl bg-[#D96B27] hover:bg-orange-600 text-white text-xs font-semibold shadow-sm text-right transition">
+          Extrair lista: filtro óleo, ar e pastilhas
+        </button>
+        <button type="button" onclick="applyAiQuickPrompt('tech', 'Qual o óleo recomendado, norma e capacidade do cárter para esta viatura?')" class="px-3.5 py-2 rounded-2xl bg-[#D96B27] hover:bg-orange-600 text-white text-xs font-semibold shadow-sm text-right transition">
+          Óleo recomendado e capacidade para a viatura
+        </button>
+        <button type="button" onclick="applyAiQuickPrompt('upsell', '')" class="px-3.5 py-2 rounded-2xl bg-[#D96B27] hover:bg-orange-600 text-white text-xs font-semibold shadow-sm text-right transition">
+          Sugerir peças complementares ao orçamento
+        </button>
+      </div>
+
+      <!-- Resposta da IA -->
+      <div id="ai-result-box" class="hidden rounded-2xl border border-indigo-200 bg-white p-3.5 shadow-sm space-y-2.5">
+        <div id="ai-result-content" class="text-xs text-slate-800 leading-relaxed whitespace-pre-line"></div>
+        <div id="ai-extracted-actions" class="hidden pt-2 border-t border-slate-100 flex justify-end">
+          <button type="button" onclick="insertAiExtractedLines()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">+ Adicionar Peças ao Orçamento</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra Inferior de Envio (estilo chat) -->
+    <div class="p-3 bg-white border-t border-slate-200">
+      <div class="flex items-center gap-2 bg-slate-100 rounded-full px-3 py-1.5 border border-slate-200 focus-within:border-indigo-400 focus-within:bg-white">
+        <button type="button" onclick="setAiMode('photo')" class="text-slate-400 hover:text-slate-700 text-sm px-1" title="Anexar foto">📎</button>
+        <input id="ai-prompt-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();runAiAssistant();}" placeholder="escreva a sua pergunta ou cole o pedido..." class="flex-1 bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none" />
+        <button type="button" id="ai-run-btn" onclick="runAiAssistant()" class="w-8 h-8 rounded-full bg-[#D96B27] hover:bg-orange-600 text-white flex items-center justify-center text-xs font-bold shrink-0 transition" title="Enviar">
+          ➤
+        </button>
+      </div>
+      <p class="text-[10px] text-center text-slate-400 mt-1.5">✨ Resposta fornecida pela IA do AutoBalcão Pro</p>
     </div>
   </div>
 
@@ -367,6 +543,74 @@
           <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white">Guardar Modelo</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ASSISTENTE IA PEÇAS AUTO -->
+  <div id="ai-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-float border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-gradient-to-r from-violet-50/80 to-white">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center text-base shadow-sm">✨</div>
+          <div>
+            <h3 class="text-base font-bold text-stone-900">Assistente IA — Balcão Peças Auto</h3>
+            <p id="ai-context-subtitle" class="text-xs text-stone-500">Extrai listas de peças, dá dicas técnicas e sugere complementos.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAiModal()" class="w-8 h-8 rounded-lg hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <!-- Separadores de Modo IA -->
+        <div class="grid grid-cols-4 gap-1.5 p-1 bg-stone-100 rounded-2xl">
+          <button type="button" id="ai-tab-extract" onclick="setAiMode('extract')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white text-violet-700 shadow-sm transition">📋 Colar Pedido</button>
+          <button type="button" id="ai-tab-photo" onclick="setAiMode('photo')" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:text-stone-900 transition">📷 Ler Foto/VIN</button>
+          <button type="button" id="ai-tab-tech" onclick="setAiMode('tech')" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:text-stone-900 transition">🔧 Dica Técnica</button>
+          <button type="button" id="ai-tab-upsell" onclick="setAiMode('upsell')" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:text-stone-900 transition">💡 Sugerir Peças</button>
+        </div>
+
+        <!-- Upload de Foto (Modo Foto/VIN) -->
+        <div id="ai-photo-wrapper" class="hidden space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">Carregar foto da peça, referência ou livrete</label>
+          <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-violet-200 rounded-2xl bg-violet-50/30 hover:bg-violet-50 cursor-pointer transition">
+            <span class="text-xs font-bold text-violet-700">📷 Escolher imagem ou tirar foto</span>
+            <span id="ai-photo-filename" class="text-[11px] text-stone-500 mt-1">JPG, PNG ou WebP</span>
+            <input id="ai-photo-input" type="file" accept="image/*" onchange="handleAiPhotoSelect(event)" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Entrada de Texto -->
+        <div id="ai-input-wrapper">
+          <label id="ai-input-label" class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Cole a mensagem do cliente / oficina</label>
+          <textarea id="ai-prompt-input" rows="3" placeholder="Ex: Boas, preciso de filtro oleo, filtro ar, 4 velas e pastilhas frente para um Golf 1.6 TDI" class="w-full px-3.5 py-2.5 rounded-2xl border border-stone-200 text-xs focus:outline-none focus:border-violet-400"></textarea>
+        </div>
+
+        <!-- Botão Executar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="toggleAiKeyBox()" class="text-[11px] font-semibold text-stone-400 hover:text-stone-600 underline">🔑 Configurar API Key Gemini (para GitHub Pages)</button>
+          <button type="button" id="ai-run-btn" onclick="runAiAssistant()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
+            <span>✨ Executar IA</span>
+          </button>
+        </div>
+
+        <!-- Caixa API Key Opcional -->
+        <div id="ai-key-box" class="hidden p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-500">Chave API Google Gemini (Opcional)</label>
+          <div class="flex gap-2">
+            <input id="ai-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-mono focus:outline-none focus:border-violet-400" />
+            <button type="button" onclick="saveAiApiKey()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-semibold">Guardar</button>
+          </div>
+          <p class="text-[11px] text-stone-400">Aqui no Canvas funciona sem chave. No GitHub Pages, basta colar uma chave gratuita do Google AI Studio.</p>
+        </div>
+
+        <!-- Área de Resposta / Resultados -->
+        <div id="ai-result-box" class="hidden rounded-2xl border border-violet-200/80 bg-violet-50/40 p-4 space-y-3">
+          <div id="ai-result-content" class="text-xs text-stone-800 leading-relaxed whitespace-pre-line"></div>
+          <div id="ai-extracted-actions" class="hidden pt-2 border-t border-violet-200/60 flex items-center justify-end gap-2">
+            <button type="button" onclick="insertAiExtractedLines()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">+ Adicionar Peças ao Orçamento</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -859,50 +1103,39 @@
     }
 
     function renderSidebar() {
-      const countEl = document.getElementById('sidebar-vehicle-count');
-      const quickCountEl = document.getElementById('quick-access-vehicle-count');
-      const listEl = document.getElementById('recent-vehicles-list');
-      const navDash = document.getElementById('nav-dashboard');
-      const navVeh = document.getElementById('nav-vehicles');
-
-      if (navDash) {
-        navDash.className = state.activeView === 'dashboard'
-          ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold bg-white text-stone-900 shadow-card border border-stone-200/70 transition'
-          : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-white hover:text-stone-900 transition';
-      }
-
-      if (navVeh) {
-        navVeh.className = state.activeView === 'vehicles'
-          ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold bg-white text-stone-900 shadow-card border border-stone-200/70 transition'
-          : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-white hover:text-stone-900 transition';
-      }
-
+      const headerCountEl = document.getElementById('header-vehicle-count');
+      const headerCompanyEl = document.getElementById('header-company-name');
+      const bubbleCompanyEl = document.getElementById('bubble-company-name');
+      const marginIconEl = document.getElementById('header-margin-icon');
       const sorted = [...state.vehicles].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
-      if (countEl) countEl.textContent = String(sorted.length);
-      if (quickCountEl) quickCountEl.textContent = String(sorted.length);
 
-      if (listEl) {
-        if (sorted.length === 0) {
-          listEl.innerHTML = `<div class="px-3 py-4 text-xs text-stone-400 bg-white/60 rounded-xl border border-dashed border-stone-200 text-center">Sem viaturas registadas</div>`;
-        } else {
-          listEl.innerHTML = sorted.slice(0, 6).map(v => {
-            const qCount = getQuotesByVehicle(v.id).length;
-            const isActive = state.activeView === 'vehicle' && state.selectedVehicleId === v.id;
-            return `
-              <div class="group flex items-center gap-1 rounded-xl border transition ${isActive ? 'bg-brand-50 border-brand-200 text-brand-900' : 'bg-white hover:bg-stone-50 border-stone-200/70 text-stone-800'}">
-                <button type="button" onclick="navigate('vehicle', { vehicleId: '${v.id}' })" class="flex-1 min-w-0 flex items-center justify-between px-3 py-2 text-left">
-                  <div class="min-w-0 flex items-center gap-2">
-                    <span class="text-xs font-extrabold tracking-tight px-2 py-0.5 rounded bg-stone-900 text-white tabular-nums">${v.plate}</span>
-                    <span class="text-xs font-medium text-stone-500 truncate">${v.make || v.model || ''}</span>
-                  </div>
-                  <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 text-stone-600 tabular-nums">${qCount}</span>
-                </button>
-                <button type="button" onclick="requestDeleteVehicle('${v.id}')" class="opacity-60 hover:opacity-100 text-stone-400 hover:text-rose-600 pr-2.5 pl-1 py-2 text-xs transition" title="Apagar viatura">✕</button>
-              </div>
-            `;
-          }).join('');
-        }
+      if (headerCountEl) headerCountEl.textContent = String(sorted.length);
+      if (headerCompanyEl) headerCompanyEl.textContent = (state.company?.name || 'AUTOBALCÃO').toUpperCase();
+      if (bubbleCompanyEl) bubbleCompanyEl.textContent = (state.company?.name || 'BALCÃO AUTO').toUpperCase();
+      if (marginIconEl) marginIconEl.textContent = state.hideMargins ? '🙈' : '👁️';
+    }
+
+    function toggleLeftRail() {
+      document.getElementById('left-rail')?.classList.toggle('expanded');
+    }
+
+    function handleDashboardPlateSearch(e) {
+      e.preventDefault();
+      const val = (document.getElementById('dash-plate-input')?.value || '').trim();
+      if (!val) return;
+      const existing = findExistingVehicleByPlate(val);
+      if (existing) {
+        navigate('vehicle', { vehicleId: existing.id });
+      } else {
+        handleSearch(val);
       }
+    }
+
+    function handleDashboardRefSearch(e) {
+      e.preventDefault();
+      const val = (document.getElementById('dash-ref-input')?.value || '').trim();
+      if (!val) return;
+      handleSearch(val);
     }
 
     function renderDashboard() {
@@ -926,107 +1159,277 @@
       });
 
       const activeNotes = state.notes.filter(n => !n.done);
-      const pendingQuotesList = state.quotes.filter(q => hasPendingItems(q));
+      const recentVehicles = [...state.vehicles]
+        .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+        .slice(0, 4);
+
+      // Top 5 Peças mais cotadas
+      const partCounts = {};
+      state.quotes.forEach(q => {
+        (q.items || []).forEach(it => {
+          const name = (it.desc || '').trim().toUpperCase();
+          if (!name) return;
+          partCounts[name] = (partCounts[name] || 0) + Number(it.qty || 1);
+        });
+      });
+      const top5Parts = Object.entries(partCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+
+      // Dados para o mini gráfico de barras + linha
+      const chartQuotes = [...state.quotes].slice(0, 10).reverse();
+      const maxVal = Math.max(100, ...chartQuotes.map(q => calcQuoteTotals(q).totalAllLines));
+
+      // Últimos orçamentos para a tabela inferior (pendentes primeiro)
+      const tableQuotes = [...state.quotes].sort((a, b) => {
+        const ap = hasPendingItems(a) ? 0 : 1;
+        const bp = hasPendingItems(b) ? 0 : 1;
+        if (ap !== bp) return ap - bp;
+        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      }).slice(0, 8);
 
       return `
-        <div class="space-y-6">
-          <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2.5 py-1 rounded-full mb-2">BALCÃO DE PEÇAS AUTO</span>
-              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900">Menos papéis. <span class="text-brand-500">Mais controlo.</span></h1>
-              <p class="text-sm text-stone-500 mt-1">Pesquise pela matrícula, aprove peça a peça o que o cliente aceitou e acompanhe as notas rápidas do balcão.</p>
-            </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <button type="button" onclick="toggleHideMargins()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition">
-                <span>${state.hideMargins ? '👁️' : '🙈'}</span>
-                <span>${state.hideMargins ? 'Mostrar Margem' : 'Ocultar Margem'}</span>
-              </button>
-              <button type="button" onclick="openNewVehicleModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-                <span>+ Registar viatura</span>
-              </button>
-            </div>
-          </div>
+        <div class="max-w-[1460px] mx-auto space-y-4">
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-card">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">EM ABERTO / PENDENTES</p>
-              <p class="text-2xl font-extrabold text-stone-900 mt-2 tabular-nums">${formatEUR(pendingTotal)}</p>
-              <p class="text-xs text-amber-600 font-medium mt-1">${pendingCount} orçamento(s) a aguardar</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-card">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">VALOR ACEITE / ADJUDICADO</p>
-              <p class="text-2xl font-extrabold text-emerald-700 mt-2 tabular-nums">${formatEUR(acceptedTotal)}</p>
-              <p class="text-xs text-stone-500 mt-1">Soma apenas o aprovado</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-card">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">VIATURAS REGISTADAS</p>
-              <p class="text-2xl font-extrabold text-stone-900 mt-2 tabular-nums">${state.vehicles.length}</p>
-              <p class="text-xs text-stone-500 mt-1">${state.quotes.length} orçamento(s) no histórico</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-card">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">MARGEM ESTIMADA (INTERNO)</p>
-              <p class="text-2xl font-extrabold text-stone-900 mt-2 tabular-nums">${state.hideMargins ? '•••' : formatEUR(marginTotal)}</p>
-              <p class="text-xs text-stone-500 mt-1">Calculado sobre linhas c/ custo</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base font-bold text-stone-900">Orçamentos a Aguardar Resposta</h2>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 tabular-nums">${pendingQuotesList.length}</span>
-              </div>
-              ${pendingQuotesList.length === 0 ? `
-                <p class="text-sm text-stone-400 py-8 text-center">Não existem orçamentos pendentes de resposta neste momento.</p>
-              ` : `
-                <div class="space-y-2.5">
-                  ${pendingQuotesList.map(q => {
-                    const v = getVehicleById(q.vehicleId);
-                    const t = calcQuoteTotals(q);
-                    return `
-                      <button type="button" onclick="navigate('quote', { vehicleId: '${q.vehicleId}', quoteId: '${q.id}' })" class="w-full p-3.5 rounded-2xl border border-stone-200/80 hover:border-brand-300 hover:bg-brand-50/30 transition flex items-center justify-between text-left gap-3">
-                        <div>
-                          <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-stone-900 text-white">${v ? v.plate : 'S/ MATRÍCULA'}</span>
-                            <span class="text-xs font-bold text-stone-700">${q.number}</span>
-                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${q.status}</span>
-                          </div>
-                          <p class="text-xs text-stone-500 mt-1">${v ? `${v.make || ''} ${v.model || ''}`.trim() : ''} ${v?.clientName ? `• ${v.clientName}` : ''}</p>
-                        </div>
-                        <span class="text-sm font-extrabold text-stone-900 tabular-nums">${formatEUR(t.pendingSubtotal)}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              `}
-            </div>
-
-            <div class="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base font-bold text-stone-900">Notas Rápidas de Balcão</h2>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 tabular-nums">${activeNotes.length} ativas</span>
-              </div>
-              <form onsubmit="addQuickNote(event)" class="flex gap-2 mb-4">
-                <input id="quick-note-input" type="text" placeholder="Ex: Ligar fornecedor peças travões / cliente passa às 15h" class="flex-1 px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-400" />
-                <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">Adicionar</button>
+          <!-- LINHA 1: 3 PAINÉIS ESCUROS CONTORNADOS ESTILO B2B -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-white">
+            <!-- Painel 1: PEÇAS E ORÇAMENTOS -->
+            <div class="bg-[#112138] border border-white/15 rounded-xl p-4 space-y-2.5 shadow-sm">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-center text-white/95 mb-1">PEÇAS E ORÇAMENTOS</h2>
+              <form onsubmit="handleDashboardPlateSearch(event)" class="flex items-stretch">
+                <input id="dash-plate-input" type="text" placeholder="MATRÍCULA" class="flex-1 bg-white text-slate-900 placeholder-slate-400 text-xs font-bold uppercase px-3 py-2 rounded-l focus:outline-none" />
+                <button type="submit" class="w-9 bg-[#E86C1F] hover:bg-orange-500 text-white flex items-center justify-center rounded-r transition" title="Pesquisar Matrícula">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </button>
               </form>
-              ${state.notes.length === 0 ? `
-                <p class="text-sm text-stone-400 py-6 text-center">Sem notas rápidas. Escreve um recado acima.</p>
-              ` : `
-                <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              <form onsubmit="handleDashboardRefSearch(event)" class="flex items-stretch">
+                <input id="dash-ref-input" type="text" placeholder="REFERÊNCIA / OEM / CONCORRÊNCIA" class="flex-1 bg-white text-slate-900 placeholder-slate-400 text-xs font-bold uppercase px-3 py-2 rounded-l focus:outline-none" />
+                <button type="submit" class="w-9 bg-[#E86C1F] hover:bg-orange-500 text-white flex items-center justify-center rounded-r transition" title="Pesquisar Referência">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </button>
+              </form>
+              <button type="button" onclick="openNewVehicleModal()" class="w-full bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded flex items-center justify-between transition">
+                <span>PESQUISA AVANÇADA / NOVO ORÇAMENTO</span>
+                <span class="text-orange-400">▸</span>
+              </button>
+            </div>
+
+            <!-- Painel 2: ÁREA DE BALCÃO -->
+            <div class="bg-[#112138] border border-white/15 rounded-xl p-4 space-y-2 shadow-sm">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-center text-white/95 mb-1">ÁREA DE BALCÃO</h2>
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>VISÃO GERAL (ACEITE)</span>
+                <span class="text-emerald-400 tabular-nums">${formatEUR(acceptedTotal)} ▸</span>
+              </div>
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>ORÇAMENTOS PENDENTES (${pendingCount})</span>
+                <span class="text-amber-300 tabular-nums">${formatEUR(pendingTotal)} ▸</span>
+              </div>
+              <button type="button" onclick="navigate('vehicles')" class="w-full bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between transition">
+                <span>HISTÓRICO DE VIATURAS (${state.vehicles.length})</span>
+                <span>▸</span>
+              </button>
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>MARGEM ESTIMADA</span>
+                <span class="text-sky-300 tabular-nums">${state.hideMargins ? '•••' : formatEUR(marginTotal)} ▸</span>
+              </div>
+            </div>
+
+            <!-- Painel 3: FERRAMENTAS & NOTAS RÁPIDAS -->
+            <div class="bg-[#112138] border border-white/15 rounded-xl p-4 space-y-2 shadow-sm">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-center text-white/95 mb-1">FERRAMENTAS &amp; NOTAS RÁPIDAS</h2>
+              <button type="button" onclick="openCloudModal()" class="w-full bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between transition">
+                <span>SINCRONIZAR NUVEM</span>
+                <span>▸</span>
+              </button>
+              <button type="button" onclick="exportBackupJSON()" class="w-full bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between transition">
+                <span>EXPORTAR CÓPIA (JSON)</span>
+                <span>▸</span>
+              </button>
+              <form onsubmit="addQuickNote(event)" class="flex items-stretch pt-0.5">
+                <input id="quick-note-input" type="text" placeholder="Nota rápida de balcão (${activeNotes.length} ativas)..." class="flex-1 bg-white text-slate-900 placeholder-slate-400 text-xs px-3 py-2 rounded-l focus:outline-none" />
+                <button type="submit" class="px-3 bg-[#E86C1F] hover:bg-orange-500 text-white text-xs font-extrabold uppercase rounded-r transition">+</button>
+              </form>
+              ${state.notes.length > 0 ? `
+                <div class="max-h-14 overflow-y-auto space-y-1 pt-0.5">
                   ${state.notes.map(n => `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-stone-100 bg-stone-50/60">
-                      <button type="button" onclick="toggleNote('${n.id}')" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
-                        <input type="checkbox" ${n.done ? 'checked' : ''} class="rounded border-stone-300 text-brand-500 focus:ring-brand-500 pointer-events-none" />
-                        <span class="text-xs ${n.done ? 'line-through text-stone-400' : 'text-stone-700 font-medium'} truncate">${n.text}</span>
+                    <div class="flex items-center justify-between gap-2 bg-[#0B1526] border border-white/10 rounded px-2.5 py-1 text-[11px]">
+                      <button type="button" onclick="toggleNote('${n.id}')" class="flex items-center gap-1.5 text-left flex-1 min-w-0">
+                        <span class="${n.done ? 'line-through text-white/40' : 'text-white/90 font-semibold'} truncate">• ${n.text}</span>
                       </button>
-                      <button type="button" onclick="deleteNote('${n.id}')" class="text-xs text-stone-400 hover:text-rose-600 px-1.5">✕</button>
+                      <button type="button" onclick="deleteNote('${n.id}')" class="text-white/40 hover:text-rose-400 font-bold">✕</button>
                     </div>
                   `).join('')}
                 </div>
-              `}
+              ` : ''}
             </div>
           </div>
+
+          <!-- LINHA 2: BANNER ASSISTENTE AUTOBALCÃO -->
+          <div class="bg-gradient-to-r from-[#DCE3EC] via-[#E8EEF5] to-[#CBD6E4] rounded-xl px-6 py-4 shadow-md flex flex-col lg:flex-row items-center justify-between gap-4 overflow-hidden">
+            <div class="space-y-1 text-center lg:text-left">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#131144]">
+                <span class="px-1.5 py-0.5 rounded bg-[#E86C1F] text-white text-[10px]">🚗</span>
+                <span>AUTOBALCÃO • PEÇAS AUTO</span>
+              </div>
+              <h1 class="text-xl sm:text-3xl font-extrabold text-[#131144] tracking-tight leading-tight">Já experimentou perguntar ao Assistente AutoBalcão?</h1>
+              <p class="text-xs text-slate-600">Escreva como diria ao balcão. Por exemplo:</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 shrink-0">
+              <div class="flex flex-col gap-1.5 w-full sm:w-auto">
+                <button type="button" onclick="applyAiQuickPrompt('extract', '1 filtro oleo, 1 filtro ar, 1 jogo pastilhas frente')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm text-left transition">
+                  Tem stock de filtro de óleo para Clio 2?
+                </button>
+                <button type="button" onclick="applyAiQuickPrompt('tech', 'Preciso de pastilhas para a matrícula 45-01-TR')" class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm text-left transition">
+                  Preciso de pastilhas para a matrícula 45-01-TR
+                </button>
+                <button type="button" onclick="toggleAiDrawer(true)" class="mt-0.5 px-5 py-2 rounded-full bg-gradient-to-r from-[#281C7A] to-[#0B66B2] hover:opacity-95 text-white text-xs font-extrabold shadow transition flex items-center justify-center gap-2">
+                  <span>Faça a primeira pergunta</span>
+                  <span>▸</span>
+                </button>
+              </div>
+              <!-- Avatar ilustrado estilo atendente de balcão -->
+              <div class="hidden sm:flex w-20 h-20 rounded-full bg-[#131144] border-4 border-white shadow-md items-center justify-center overflow-hidden shrink-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <circle cx="50" cy="50" r="50" fill="#1E3A63"/>
+                  <path d="M22 92 C22 72, 78 72, 78 92" fill="#E86C1F"/>
+                  <circle cx="50" cy="43" r="19" fill="#F6C8A8"/>
+                  <path d="M31 40 C31 20, 69 20, 69 40 C69 28, 31 28, 31 40 Z" fill="#4A2511"/>
+                  <circle cx="43" cy="43" r="2.2" fill="#1E293B"/>
+                  <circle cx="57" cy="43" r="2.2" fill="#1E293B"/>
+                  <path d="M44 51 Q50 56 56 51" stroke="#9A3412" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                  <path d="M30 43 C27 43, 27 53, 33 54 L45 54" stroke="#0F172A" stroke-width="2.5" fill="none"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- LINHA 3: 3 CARTÕES (GRÁFICO 30 DIAS + ÚLTIMAS VIATURAS CONSULTADAS + TOP 5 PEÇAS) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-white">
+            <!-- Cartão 1: ORÇAMENTOS ÚLTIMOS 30 DIAS (GRÁFICO) -->
+            <div class="bg-[#112138] border border-white/15 rounded-xl p-4 flex flex-col justify-between shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider">ORÇAMENTOS ÚLTIMOS 30 DIAS</h3>
+                <button type="button" onclick="navigate('vehicles')" class="px-2.5 py-1 rounded bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-[10px] font-extrabold uppercase">VER TODOS</button>
+              </div>
+              <div class="h-32 flex items-end justify-between gap-2 px-2 pt-4 pb-1 border-b border-white/10">
+                ${chartQuotes.map(q => {
+                  const val = calcQuoteTotals(q).totalAllLines;
+                  const pct = Math.max(14, Math.min(100, Math.round((val / maxVal) * 100)));
+                  const isOk = q.status === 'Aprovado' || q.status === 'Parcial';
+                  return `
+                    <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end group" title="${q.number}: ${formatEUR(val)}">
+                      <div class="w-full rounded-t ${isOk ? 'bg-[#E86C1F]' : 'bg-sky-400/50'} transition-all group-hover:opacity-80" style="height: ${pct}%"></div>
+                      <span class="text-[9px] text-white/60 font-mono">${q.number.slice(-3)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="flex items-center justify-center gap-4 pt-2.5 text-[10px] font-bold text-white/75">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400/60 inline-block"></span> Em Aberto</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#E86C1F] inline-block"></span> Aprovados / Parciais</span>
+              </div>
+            </div>
+
+            <!-- Cartão 2: ÚLTIMAS VIATURAS CONSULTADAS (GRELHA 2x2) -->
+            <div class="bg-[#112138] border border-white/15 rounded-xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider">ÚLTIMAS VIATURAS CONSULTADAS</h3>
+                <button type="button" onclick="navigate('vehicles')" class="text-[10px] font-bold text-orange-400 hover:underline uppercase">Ver todas →</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${recentVehicles.map(v => {
+                  const vQuotes = getQuotesByVehicle(v.id);
+                  const latestQ = vQuotes[0];
+                  const st = latestQ ? latestQ.status : 'Sem orç.';
+                  const badgeCls = st === 'Aprovado' ? 'bg-emerald-600 text-white' :
+                                   st === 'Parcial' ? 'bg-sky-600 text-white' :
+                                   st === 'Recusado' ? 'bg-rose-600 text-white' :
+                                   'bg-amber-500 text-slate-950';
+                  return `
+                    <button type="button" onclick="navigate('vehicle', { vehicleId: '${v.id}' })" class="bg-[#1A2F4E] hover:bg-[#223C63] border border-white/10 rounded-lg p-3 text-left transition flex flex-col justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-extrabold text-white truncate">${v.make || ''} ${v.model || ''}</p>
+                        <p class="text-[11px] font-mono font-bold text-white/75 mt-0.5">${v.plate}</p>
+                      </div>
+                      <div class="flex items-center justify-between gap-1 pt-1">
+                        <span class="text-[10px] text-white/60 truncate">${vQuotes.length} orç.</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${badgeCls}">${st}</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Cartão 3: TOP 5 PEÇAS MAIS COTADAS -->
+            <div class="bg-[#112138] border border-white/15 rounded-xl p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider">TOP 5 PEÇAS MAIS COTADAS</h3>
+                <span class="text-[10px] font-bold text-white/50 uppercase">HISTÓRICO</span>
+              </div>
+              <div class="divide-y divide-white/10">
+                ${top5Parts.length === 0 ? `
+                  <p class="text-xs text-white/60 py-6 text-center">Sem peças registadas.</p>
+                ` : top5Parts.map(([partName, count]) => `
+                  <button type="button" onclick="handleSearch('${escapeAttr(partName)}')" class="w-full py-2 flex items-center justify-between text-left hover:text-orange-400 transition gap-2">
+                    <span class="text-xs font-semibold text-white/90 truncate">${partName}</span>
+                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-white/10 text-orange-300 tabular-nums shrink-0">${count}x</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- LINHA 4: TABELA INFERIOR DE ORÇAMENTOS ESTILO CATÁLOGO B2B -->
+          <div class="bg-[#112138] border border-white/15 rounded-xl overflow-hidden shadow-sm text-white">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider">ÚLTIMOS ORÇAMENTOS &amp; PENDENTES</h3>
+              <span class="text-[11px] text-white/60">Clique numa linha para abrir o orçamento</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[720px]">
+                <thead>
+                  <tr class="bg-[#0B1526] text-[10px] font-extrabold uppercase tracking-wider text-white/70 border-b border-white/10">
+                    <th class="py-2.5 px-4">ORÇAMENTO</th>
+                    <th class="py-2.5 px-3">MATRÍCULA</th>
+                    <th class="py-2.5 px-3">VIATURA</th>
+                    <th class="py-2.5 px-3">PEÇAS</th>
+                    <th class="py-2.5 px-3">ESTADO</th>
+                    <th class="py-2.5 px-3 text-right">VALOR C/ IVA</th>
+                    <th class="py-2.5 px-4 text-right">DATA</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10 text-xs">
+                  ${tableQuotes.map(q => {
+                    const v = getVehicleById(q.vehicleId);
+                    const t = calcQuoteTotals(q);
+                    const partsSummary = (q.items || []).map(i => i.desc).filter(Boolean).join(', ') || 'Sem peças';
+                    const dateStr = q.createdAt ? new Date(q.createdAt).toLocaleDateString('pt-PT') : '-';
+                    const stBadge = q.status === 'Aprovado' ? 'bg-emerald-600 text-white' :
+                                    q.status === 'Parcial' ? 'bg-sky-600 text-white' :
+                                    q.status === 'Recusado' ? 'bg-rose-600 text-white' :
+                                    'bg-amber-500 text-slate-950';
+                    return `
+                      <tr onclick="navigate('quote', { vehicleId: '${q.vehicleId}', quoteId: '${q.id}' })" class="hover:bg-white/10 cursor-pointer transition">
+                        <td class="py-2.5 px-4 font-extrabold text-white">${q.number}</td>
+                        <td class="py-2.5 px-3 font-mono font-bold text-orange-300">${v ? v.plate : '-'}</td>
+                        <td class="py-2.5 px-3 font-bold text-white/90">${v ? `${v.make || ''} ${v.model || ''}`.trim() : '-'}</td>
+                        <td class="py-2.5 px-3 text-white/75 max-w-[260px] truncate">${partsSummary}</td>
+                        <td class="py-2.5 px-3">
+                          <span class="px-2.5 py-0.5 rounded text-[10px] font-extrabold ${stBadge}">${q.status}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-extrabold text-white tabular-nums">${formatEUR(t.totalWithVat)}</td>
+                        <td class="py-2.5 px-4 text-right text-white/70 tabular-nums">${dateStr}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
         </div>
       `;
     }
@@ -1122,6 +1525,7 @@
             </div>
             <div class="no-print flex flex-wrap items-center gap-2">
               <button type="button" onclick="navigate('vehicle', { vehicleId: '${quote.vehicleId}' })" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">← Viatura</button>
+              <button type="button" onclick="openAiModal('${quote.id}')" class="px-3.5 py-2 rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold transition">✨ IA Peças</button>
               <div class="inline-flex rounded-xl shadow-sm overflow-hidden">
                 <button type="button" onclick="sendQuoteWhatsApp('${quote.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">💬 Enviar WhatsApp</button>
                 <button type="button" onclick="openWhatsappConfigModal()" class="px-2.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold border-l border-emerald-500/40 transition" title="Configurar texto do WhatsApp">⚙️</button>
@@ -1138,74 +1542,78 @@
                 <h2 class="text-base font-bold text-stone-900">Linhas do Orçamento (${items.length})</h2>
                 <p class="text-xs text-stone-500">Sequência: Referência, Descrição, Qtd, Custo €, Margem %, Venda Unit., Desc. %, Estado e Total.</p>
               </div>
-              <button type="button" onclick="addQuoteLine('${quote.id}')" class="no-print px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-sm">+ Adicionar Peça</button>
+              <div class="no-print flex flex-wrap items-center gap-2">
+                <button type="button" onclick="quickPasteAiToQuote('${quote.id}')" class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold transition">✨ Colar Pedido &amp; Criar Linhas</button>
+                <button type="button" onclick="addQuoteLine('${quote.id}')" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-sm">+ Adicionar Peça</button>
+              </div>
             </div>
 
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse min-w-[840px]">
+              <table class="w-full text-left border-collapse min-w-[780px]">
                 <thead>
-                  <tr class="border-b border-stone-200 text-[11px] font-bold uppercase text-stone-400">
-                    <th class="py-2.5 pr-2 w-32">Referência</th>
-                    <th class="py-2.5 pr-2">Descrição</th>
-                    <th class="py-2.5 pr-2 w-16">Qtd</th>
-                    ${state.hideMargins ? '' : '<th class="py-2.5 pr-2 w-24">Custo €</th><th class="py-2.5 pr-2 w-20">Margem %</th>'}
-                    <th class="py-2.5 pr-2 w-24">Venda Unit.</th>
-                    <th class="py-2.5 pr-2 w-20">Desc. %</th>
-                    <th class="py-2.5 pr-2 w-28">Estado</th>
-                    <th class="py-2.5 pr-2 text-right w-24">Total</th>
-                    <th class="no-print py-2.5 text-right w-8"></th>
+                  <tr class="border-b border-stone-200 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+                    <th class="py-2 pr-2">Referência</th>
+                    <th class="py-2 px-2">Descrição</th>
+                    <th class="py-2 px-2 w-16">Qtd</th>
+                    <th class="py-2 px-2 w-24">Custo €</th>
+                    <th class="py-2 px-2 w-24">Margem %</th>
+                    <th class="py-2 px-2 w-24">Venda Unit.</th>
+                    <th class="py-2 px-2 w-20">Desc. %</th>
+                    <th class="py-2 px-2 w-32">Estado</th>
+                    <th class="py-2 pl-2 text-right w-24">Total</th>
+                    <th class="py-2 pl-1 w-8"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 text-xs">
                   ${items.length === 0 ? `
-                    <tr><td colspan="10" class="py-6 text-center text-stone-400">Sem linhas neste orçamento. Clique em "+ Adicionar Peça".</td></tr>
+                    <tr>
+                      <td colspan="10" class="py-6 text-center text-stone-400">Sem linhas neste orçamento. Clique em "+ Adicionar Peça".</td>
+                    </tr>
                   ` : items.map(item => {
                     const qty = Number(item.qty || 1);
                     const cost = Number(item.costPrice || 0);
-                    const unit = Number(item.sellPrice || 0);
+                    const sell = Number(item.sellPrice || 0);
                     const disc = Number(item.discountPct || 0);
-                    const netUnit = unit * (1 - disc / 100);
-                    const lineTotal = qty * netUnit;
-                    const marginPct = cost > 0 ? Number((((netUnit - cost) / cost) * 100).toFixed(1)) : Number(item.marginPct || 0);
+                    const margin = cost > 0 ? (((sell - cost) / cost) * 100).toFixed(1) : (item.marginPct ?? 0);
+                    const lineTotal = qty * sell * (1 - disc / 100);
+                    const statusClass = item.status === 'Aceite'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : item.status === 'Recusado'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : 'bg-amber-50 text-amber-700 border-amber-200';
                     return `
-                      <tr class="align-middle">
+                      <tr class="hover:bg-stone-50/70">
                         <td class="py-2 pr-2">
-                          <input type="text" value="${escapeAttr(item.ref || '')}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'ref', this.value)" placeholder="Ref." class="w-full px-2 py-1.5 rounded-lg border border-stone-200 font-mono text-xs focus:outline-none focus:border-brand-400" />
+                          <input type="text" value="${escapeAttr(item.ref)}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'ref', this.value)" placeholder="Ref." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 font-mono text-xs uppercase focus:outline-none focus:border-brand-400" />
                         </td>
-                        <td class="py-2 pr-2">
-                          <input type="text" value="${escapeAttr(item.desc || '')}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'desc', this.value)" placeholder="Descrição da peça" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 font-semibold text-stone-800 text-xs focus:outline-none focus:border-brand-400" />
+                        <td class="py-2 px-2">
+                          <input type="text" value="${escapeAttr(item.desc)}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'desc', this.value)" placeholder="Descrição da peça" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 font-semibold text-xs uppercase focus:outline-none focus:border-brand-400" />
                         </td>
-                        <td class="py-2 pr-2">
-                          <input type="number" min="1" step="1" value="${qty}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'qty', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
+                        <td class="py-2 px-2">
+                          <input type="number" min="1" value="${qty}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'qty', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
                         </td>
-                        ${state.hideMargins ? '' : `
-                          <td class="py-2 pr-2">
-                            <input type="number" step="0.01" value="${cost}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'costPrice', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
-                          </td>
-                          <td class="py-2 pr-2">
-                            <input type="number" step="0.1" value="${marginPct}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'marginPct', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
-                          </td>
-                        `}
-                        <td class="py-2 pr-2">
-                          <input type="number" step="0.01" value="${unit}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'sellPrice', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 font-semibold text-stone-800 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
+                        <td class="py-2 px-2">
+                          <input type="number" step="0.01" value="${state.hideMargins ? '' : cost}" placeholder="${state.hideMargins ? '•••' : '0.00'}" ${state.hideMargins ? 'disabled' : ''} onchange="updateQuoteLine('${quote.id}', '${item.id}', 'costPrice', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
                         </td>
-                        <td class="py-2 pr-2">
-                          <input type="number" step="0.1" value="${disc}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'discountPct', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
+                        <td class="py-2 px-2">
+                          <input type="number" step="0.1" value="${state.hideMargins ? '' : margin}" placeholder="${state.hideMargins ? '•••' : '0'}" ${state.hideMargins ? 'disabled' : ''} onchange="updateQuoteLine('${quote.id}', '${item.id}', 'marginPct', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
                         </td>
-                        <td class="py-2 pr-2">
-                          <select onchange="updateQuoteLine('${quote.id}', '${item.id}', 'status', this.value)" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold focus:outline-none focus:border-brand-400 ${
-                            item.status === 'Aceite' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
-                            item.status === 'Recusado' ? 'bg-rose-50 border-rose-200 text-rose-800' :
-                            'bg-amber-50 border-amber-200 text-amber-800'
-                          }">
+                        <td class="py-2 px-2">
+                          <input type="number" step="0.01" value="${sell}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'sellPrice', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 font-bold text-xs tabular-nums focus:outline-none focus:border-brand-400" />
+                        </td>
+                        <td class="py-2 px-2">
+                          <input type="number" step="1" min="0" max="100" value="${disc}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'discountPct', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-400" />
+                        </td>
+                        <td class="py-2 px-2">
+                          <select onchange="updateQuoteLine('${quote.id}', '${item.id}', 'status', this.value)" class="w-full px-2 py-1.5 rounded-lg border font-bold text-xs focus:outline-none ${statusClass}">
                             <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
                             <option value="Aceite" ${item.status === 'Aceite' ? 'selected' : ''}>Aceite</option>
                             <option value="Recusado" ${item.status === 'Recusado' ? 'selected' : ''}>Recusado</option>
                           </select>
                         </td>
-                        <td class="py-2 pr-2 text-right font-bold text-stone-900 tabular-nums">${formatEUR(lineTotal)}</td>
-                        <td class="no-print py-2 text-right">
-                          <button type="button" onclick="deleteQuoteLine('${quote.id}', '${item.id}')" class="text-stone-400 hover:text-rose-600 px-1.5 py-1" title="Remover linha">✕</button>
+                        <td class="py-2 pl-2 text-right font-extrabold text-stone-900 tabular-nums">${formatEUR(lineTotal)}</td>
+                        <td class="py-2 pl-1 text-right">
+                          <button type="button" onclick="deleteQuoteLine('${quote.id}', '${item.id}')" class="text-stone-400 hover:text-rose-600 px-1.5 py-1 font-bold" title="Remover linha">✕</button>
                         </td>
                       </tr>
                     `;
@@ -1214,17 +1622,17 @@
               </table>
             </div>
 
-            <div class="pt-4 border-t border-stone-100 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div class="flex-1 max-w-md">
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Observações / Prazo de Entrega</label>
-                <textarea rows="2" onchange="updateQuoteNotes('${quote.id}', this.value)" placeholder="Notas para o cliente ou oficina..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-brand-400">${quote.notes || ''}</textarea>
+            <div class="pt-4 border-t border-stone-100 grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Observações / Prazo de Entrega</label>
+                <textarea rows="2" onchange="updateQuoteNotes('${quote.id}', this.value)" placeholder="Notas para o cliente ou oficina..." class="w-full px-3.5 py-2 rounded-2xl border border-stone-200 text-xs focus:outline-none focus:border-brand-400">${escapeAttr(quote.notes)}</textarea>
               </div>
-              <div class="flex flex-col items-end gap-1 text-sm shrink-0">
-                <div class="text-stone-500">Total todas as linhas: <span class="font-bold text-stone-800 tabular-nums">${formatEUR(t.totalAllLines)}</span></div>
-                <div class="text-stone-500">Subtotal aceite: <span class="font-bold text-emerald-700 tabular-nums">${formatEUR(t.acceptedSubtotal)}</span></div>
-                <div class="flex items-center gap-2 text-stone-500">
+              <div class="text-right space-y-1 text-xs">
+                <p class="text-stone-500">Total todas as linhas: <span class="font-bold text-stone-800 tabular-nums">${formatEUR(t.totalAllLines)}</span></p>
+                <p class="text-emerald-700 font-semibold">Subtotal aceite: <span class="font-bold tabular-nums">${formatEUR(t.acceptedSubtotal)}</span></p>
+                <div class="flex items-center justify-end gap-2 text-stone-600">
                   <span>IVA:</span>
-                  <select onchange="updateQuoteVat('${quote.id}', this.value)" class="px-2 py-0.5 rounded-lg border border-stone-200 text-xs font-semibold text-stone-800">
+                  <select onchange="updateQuoteVat('${quote.id}', this.value)" class="px-2 py-0.5 rounded-lg border border-stone-200 text-xs font-semibold">
                     <option value="23" ${t.vatRate === 23 ? 'selected' : ''}>23%</option>
                     <option value="13" ${t.vatRate === 13 ? 'selected' : ''}>13%</option>
                     <option value="6" ${t.vatRate === 6 ? 'selected' : ''}>6%</option>
@@ -1232,8 +1640,8 @@
                   </select>
                   <span class="font-bold text-stone-800 tabular-nums">${formatEUR(t.vatAmount)}</span>
                 </div>
-                <div class="text-base font-extrabold text-stone-900 mt-0.5">Total c/ IVA: <span class="text-brand-600 tabular-nums">${formatEUR(t.totalWithVat)}</span></div>
-                ${state.hideMargins ? '' : `<div class="text-xs text-stone-500">Margem estimada: <span class="font-bold text-stone-700 tabular-nums">${formatEUR(t.marginValue)}</span></div>`}
+                <p class="text-base font-extrabold text-stone-900 pt-1">Total c/ IVA: <span class="text-brand-600 tabular-nums">${formatEUR(t.totalWithVat)}</span></p>
+                ${state.hideMargins ? '' : `<p class="text-[11px] text-stone-500">Margem estimada: <span class="font-bold text-stone-700 tabular-nums">${formatEUR(t.marginValue)}</span></p>`}
               </div>
             </div>
           </div>
@@ -2021,13 +2429,17 @@
     function updateSyncBadge(modeText, detailText, isConnected) {
       const titleEl = document.getElementById('sync-status-title');
       const descEl = document.getElementById('sync-status-desc');
-      const cardEl = document.getElementById('sync-status-card');
+      const dotEl = document.getElementById('sync-dot');
+      const headerLbl = document.getElementById('header-cloud-label');
       if (titleEl) titleEl.textContent = modeText;
       if (descEl) descEl.textContent = detailText;
-      if (cardEl) {
-        cardEl.className = isConnected
-          ? 'w-full text-left bg-emerald-50/90 border border-emerald-300 hover:brightness-95 transition rounded-2xl p-3 flex items-start gap-2.5'
-          : 'w-full text-left bg-amber-50/80 border border-amber-200/80 hover:brightness-95 transition rounded-2xl p-3 flex items-start gap-2.5';
+      if (dotEl) {
+        dotEl.className = isConnected
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0'
+          : 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+      }
+      if (headerLbl) {
+        headerLbl.textContent = isConnected ? 'NUVEM ✓' : 'NUVEM';
       }
     }
 
@@ -2186,15 +2598,376 @@
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        document.getElementById('global-search')?.focus();
+        document.getElementById('dash-plate-input')?.focus();
       }
       if (e.key === 'Escape') {
         closeNewVehicleModal();
         closeCompanyModal();
         closeWhatsappConfigModal();
         closeCloudModal();
+        closeAiModal();
       }
     });
+
+    // ==========================================
+    // ASSISTENTE IA — BALCÃO PEÇAS AUTO
+    // ==========================================
+    const AI_KEY_STORAGE = 'autobalcao_gemini_api_key_v1';
+    let currentAiMode = 'extract';
+    let aiTargetQuoteId = null;
+    let aiExtractedItems = [];
+    let aiSelectedImageBase64 = null;
+    let aiSelectedImageMime = 'image/jpeg';
+
+    function handleAiPhotoSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      aiSelectedImageMime = file.type || 'image/jpeg';
+      const nameEl = document.getElementById('ai-photo-filename');
+      if (nameEl) nameEl.textContent = `Imagem carregada: ${file.name}`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        aiSelectedImageBase64 = res.includes(',') ? res.split(',')[1] : res;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function quickPasteAiToQuote(quoteId) {
+      aiTargetQuoteId = quoteId;
+      openAiModal(quoteId);
+      setAiMode('extract');
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText && clipText.trim()) {
+            const input = document.getElementById('ai-prompt-input');
+            if (input) input.value = clipText.trim();
+            await runAiAssistant();
+          }
+        }
+      } catch (_) {}
+    }
+
+    function toggleAiDrawer(forceOpen) {
+      const drawer = document.getElementById('ai-drawer');
+      if (!drawer) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : drawer.classList.contains('hidden');
+      if (shouldOpen) {
+        openAiModal(state.activeView === 'quote' ? state.selectedQuoteId : null);
+      } else {
+        closeAiModal();
+      }
+    }
+
+    function applyAiQuickPrompt(mode, promptText) {
+      openAiModal(state.activeView === 'quote' ? state.selectedQuoteId : null);
+      setAiMode(mode);
+      const input = document.getElementById('ai-prompt-input');
+      if (input) input.value = promptText;
+      runAiAssistant();
+    }
+
+    function openAiModal(quoteId) {
+      aiTargetQuoteId = quoteId || (state.activeView === 'quote' ? state.selectedQuoteId : null);
+      aiExtractedItems = [];
+      aiSelectedImageBase64 = null;
+      const nameEl = document.getElementById('ai-photo-filename');
+      if (nameEl) nameEl.textContent = 'JPG, PNG ou WebP';
+      const subtitle = document.getElementById('ai-context-subtitle');
+      const quote = aiTargetQuoteId ? state.quotes.find(q => q.id === aiTargetQuoteId) : null;
+      const vehicle = quote ? getVehicleById(quote.vehicleId) : (state.activeView === 'vehicle' ? getVehicleById(state.selectedVehicleId) : null);
+
+      if (subtitle) {
+        if (quote && vehicle) {
+          subtitle.textContent = `Contexto: ${vehicle.plate} (${vehicle.make || ''}) • ${quote.number}`;
+        } else if (vehicle) {
+          subtitle.textContent = `Contexto: ${vehicle.plate} (${vehicle.make || ''} ${vehicle.model || ''})`;
+        } else {
+          subtitle.textContent = `Contexto: ${(state.company?.name || 'AUTOBALCÃO PRO').toUpperCase()}`;
+        }
+      }
+
+      const savedKey = localStorage.getItem(AI_KEY_STORAGE) || '';
+      const keyInput = document.getElementById('ai-api-key-input');
+      if (keyInput) keyInput.value = savedKey;
+
+      document.getElementById('ai-result-box')?.classList.add('hidden');
+      document.getElementById('ai-extracted-actions')?.classList.add('hidden');
+      setAiMode('extract');
+      document.getElementById('ai-drawer')?.classList.remove('hidden');
+      setTimeout(() => document.getElementById('ai-prompt-input')?.focus(), 60);
+    }
+
+    function closeAiModal() {
+      document.getElementById('ai-drawer')?.classList.add('hidden');
+    }
+
+    function toggleAiKeyBox() {
+      document.getElementById('ai-key-box')?.classList.toggle('hidden');
+    }
+
+    function saveAiApiKey() {
+      const val = (document.getElementById('ai-api-key-input')?.value || '').trim();
+      if (val) {
+        localStorage.setItem(AI_KEY_STORAGE, val);
+        showToast('Chave API Gemini guardada!');
+      } else {
+        localStorage.removeItem(AI_KEY_STORAGE);
+        showToast('Chave API removida');
+      }
+      document.getElementById('ai-key-box')?.classList.add('hidden');
+    }
+
+    function setAiMode(mode) {
+      currentAiMode = mode;
+      const tabs = {
+        extract: document.getElementById('ai-tab-extract'),
+        photo: document.getElementById('ai-tab-photo'),
+        tech: document.getElementById('ai-tab-tech'),
+        upsell: document.getElementById('ai-tab-upsell')
+      };
+      Object.entries(tabs).forEach(([k, el]) => {
+        if (!el) return;
+        el.className = k === mode
+          ? 'px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#131144] text-white shadow-sm transition'
+          : 'px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 hover:text-slate-900 transition';
+      });
+
+      const input = document.getElementById('ai-prompt-input');
+      const photoWrapper = document.getElementById('ai-photo-wrapper');
+      document.getElementById('ai-result-box')?.classList.add('hidden');
+      document.getElementById('ai-extracted-actions')?.classList.add('hidden');
+      if (photoWrapper) photoWrapper.classList.toggle('hidden', mode !== 'photo');
+
+      if (mode === 'extract') {
+        if (input) input.placeholder = 'Cole o pedido do cliente (ex: 1 filtro óleo, 1 filtro ar...)';
+      } else if (mode === 'photo') {
+        if (input) input.placeholder = 'Instrução extra sobre a foto (opcional)...';
+      } else if (mode === 'tech') {
+        if (input) input.placeholder = 'Pergunta técnica sobre a viatura (óleo, capacidades...)';
+      } else if (mode === 'upsell') {
+        if (input) input.placeholder = 'Sugerir peças complementares ao orçamento...';
+      }
+    }
+
+    async function callGeminiApi(promptText, systemInstruction, responseSchema = null, inlineImage = null) {
+      const apiKey = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const parts = [{ text: promptText }];
+      if (inlineImage && inlineImage.data) {
+        parts.push({
+          inlineData: {
+            mimeType: inlineImage.mimeType || 'image/jpeg',
+            data: inlineImage.data
+          }
+        });
+      }
+
+      const payload = {
+        contents: [{ parts }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      if (responseSchema) {
+        payload.generationConfig = {
+          responseMimeType: 'application/json',
+          responseSchema
+        };
+      }
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            if (res.status === 429 && attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson?.error?.message || `Erro HTTP ${res.status} (configure a API Key se estiver no GitHub Pages)`);
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('A IA não devolveu resposta.');
+          return text;
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+
+    async function runAiAssistant() {
+      const btn = document.getElementById('ai-run-btn');
+      const resultBox = document.getElementById('ai-result-box');
+      const resultContent = document.getElementById('ai-result-content');
+      const actionsBox = document.getElementById('ai-extracted-actions');
+      const rawInput = (document.getElementById('ai-prompt-input')?.value || '').trim();
+
+      const quote = aiTargetQuoteId ? state.quotes.find(q => q.id === aiTargetQuoteId) : null;
+      const vehicle = quote ? getVehicleById(quote.vehicleId) : (state.activeView === 'vehicle' ? getVehicleById(state.selectedVehicleId) : null);
+      const vehicleCtx = vehicle
+        ? `Viatura: ${vehicle.plate} | Marca: ${vehicle.make || ''} | Modelo: ${vehicle.model || ''} | Ano: ${vehicle.year || ''} | VIN: ${vehicle.vin || ''}`
+        : 'Viatura: Não especificada';
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ A pensar...</span>';
+      }
+      if (actionsBox) actionsBox.classList.add('hidden');
+
+      try {
+        if (currentAiMode === 'extract') {
+          if (!rawInput) {
+            showToast('Escreva ou cole uma lista de peças primeiro');
+            return;
+          }
+          const schema = {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                qty: { type: 'NUMBER' },
+                desc: { type: 'STRING' },
+                ref: { type: 'STRING' }
+              },
+              propertyOrdering: ['qty', 'desc', 'ref']
+            }
+          };
+          const jsonText = await callGeminiApi(
+            `${vehicleCtx}\nPedido do cliente:\n${rawInput}`,
+            'És um especialista de balcão de peças auto em Portugal. Extrai cada peça pedida pelo cliente numa lista limpa em português (descrição em MAIÚSCULAS, quantidade numérica e referência se mencionada, senão string vazia).',
+            schema
+          );
+          const parsed = JSON.parse(jsonText);
+          aiExtractedItems = Array.isArray(parsed) ? parsed : [];
+
+          if (resultBox && resultContent) {
+            resultBox.classList.remove('hidden');
+            if (aiExtractedItems.length === 0) {
+              resultContent.textContent = 'Não foram detetadas peças no texto.';
+            } else {
+              resultContent.innerHTML = `<p class="font-bold text-violet-900 mb-2">Peças detetadas (${aiExtractedItems.length}):</p>` +
+                aiExtractedItems.map(it => `• <strong>${it.qty || 1}x</strong> ${escapeAttr(it.desc)}${it.ref ? ` <span class="font-mono text-stone-500">[${escapeAttr(it.ref)}]</span>` : ''}`).join('<br>');
+              if (actionsBox) actionsBox.classList.remove('hidden');
+            }
+          }
+        } else if (currentAiMode === 'tech') {
+          const question = rawInput || 'Indica as especificações de revisão habituais (óleo recomendado, filtros, capacidades e dicas importantes) para esta viatura.';
+          const answer = await callGeminiApi(
+            `${vehicleCtx}\nPergunta: ${question}`,
+            'És um técnico especialista de balcão de peças automóvel em Portugal. Responde de forma direta, prática e organizada em tópicos curtos em português de Portugal.'
+          );
+          if (resultBox && resultContent) {
+            resultBox.classList.remove('hidden');
+            resultContent.textContent = answer;
+          }
+        } else if (currentAiMode === 'photo') {
+          if (!aiSelectedImageBase64) {
+            showToast('Selecione primeiro uma imagem da peça ou livrete');
+            return;
+          }
+          const prompt = rawInput || 'Analisa esta imagem de balcão auto: extrai qualquer matrícula, VIN (17 dígitos), referências de peças ou identifica a peça visível.';
+          const answer = await callGeminiApi(
+            `${vehicleCtx}\n${prompt}`,
+            'És um especialista de balcão de peças auto em Portugal. Lê com precisão códigos, referências OEM/concorrência, matrículas, números de chassis (VIN) ou identifica a peça na imagem.',
+            null,
+            { data: aiSelectedImageBase64, mimeType: aiSelectedImageMime }
+          );
+          if (resultBox && resultContent) {
+            resultBox.classList.remove('hidden');
+            resultContent.textContent = answer;
+          }
+        } else if (currentAiMode === 'upsell') {
+          const currentLines = (quote?.items || []).map(i => `${i.qty}x ${i.desc}`).join(', ') || rawInput;
+          if (!currentLines) {
+            showToast('Abra um orçamento com peças ou escreva as peças acima');
+            return;
+          }
+          const answer = await callGeminiApi(
+            `${vehicleCtx}\nPeças atuais no orçamento: ${currentLines}\nNotas extra: ${rawInput}`,
+            'És um especialista de balcão de peças automóvel em Portugal. Sugere 3 a 5 peças complementares ou consumíveis associados à montagem/revisão (ex: parafusos, sensores, líquidos, juntas, correias) para evitar esquecimentos da oficina.'
+          );
+          if (resultBox && resultContent) {
+            resultBox.classList.remove('hidden');
+            resultContent.textContent = answer;
+          }
+        }
+      } catch (err) {
+        if (resultBox && resultContent) {
+          resultBox.classList.remove('hidden');
+          resultContent.innerHTML = `<span class="text-rose-600 font-semibold">⚠️ ${escapeAttr(err.message || 'Erro ao contactar a IA.')}</span>`;
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>✨ Executar IA</span>';
+        }
+      }
+    }
+
+    function insertAiExtractedLines() {
+      if (!aiExtractedItems.length) return;
+      let quote = aiTargetQuoteId ? state.quotes.find(q => q.id === aiTargetQuoteId) : null;
+
+      if (!quote) {
+        let targetVeh = state.activeView === 'vehicle' ? getVehicleById(state.selectedVehicleId) : state.vehicles[0];
+        if (!targetVeh) {
+          showToast('Registe primeiro uma viatura para adicionar o orçamento');
+          return;
+        }
+        const num = `ORC-2026-${String(state.quotes.length + 1).padStart(3, '0')}`;
+        const qId = 'q-' + Date.now().toString(36);
+        quote = {
+          id: qId,
+          number: num,
+          vehicleId: targetVeh.id,
+          createdAt: new Date().toISOString(),
+          status: 'Pendente',
+          vatRate: 23,
+          notes: '',
+          items: []
+        };
+        state.quotes.unshift(quote);
+        state.activeView = 'quote';
+        state.selectedVehicleId = targetVeh.id;
+        state.selectedQuoteId = qId;
+      }
+
+      quote.items = quote.items || [];
+      if (quote.items.length === 1 && !quote.items[0].desc && !quote.items[0].ref && Number(quote.items[0].sellPrice || 0) === 0) {
+        quote.items = [];
+      }
+
+      aiExtractedItems.forEach((it, idx) => {
+        quote.items.push({
+          id: 'item-' + Date.now().toString(36) + '-' + idx,
+          ref: (it.ref || '').trim(),
+          desc: (it.desc || 'PEÇA').trim().toUpperCase(),
+          origin: 'Concorrência',
+          supplier: '',
+          delivery: '',
+          qty: Math.max(1, Number(it.qty) || 1),
+          costPrice: 0,
+          discountPct: 0,
+          sellPrice: 0,
+          status: 'Pendente'
+        });
+      });
+
+      syncQuoteStatusFromItems(quote);
+      saveState();
+      closeAiModal();
+      renderAll();
+      showToast(`${aiExtractedItems.length} peça(s) adicionada(s) ao orçamento ${quote.number}!`);
+    }
 
     runMonthlyPendingCleanup();
     renderAll();
