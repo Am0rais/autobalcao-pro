@@ -396,6 +396,7 @@
           compactPlusVat: true,
           footer: ''
         },
+        lastMonthlyCleanupMonth: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`,
         hideMargins: false,
         searchQuery: '',
         activeView: 'dashboard',
@@ -1259,6 +1260,51 @@
         quote.status = 'Parcial';
       } else {
         quote.status = 'Pendente';
+      }
+    }
+
+    function runMonthlyPendingCleanup() {
+      const now = new Date();
+      const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      if (!state.lastMonthlyCleanupMonth) {
+        state.lastMonthlyCleanupMonth = currentMonthKey;
+        saveState();
+        return;
+      }
+
+      if (state.lastMonthlyCleanupMonth === currentMonthKey) {
+        return;
+      }
+
+      let updatedItemsCount = 0;
+
+      (state.quotes || []).forEach(q => {
+        const qDate = q.createdAt ? new Date(q.createdAt) : null;
+        const isFromPreviousMonth = !qDate || qDate < currentMonthStart;
+        if (!isFromPreviousMonth) return;
+
+        let quoteChanged = false;
+        (q.items || []).forEach(item => {
+          if (item.status === 'Pendente') {
+            item.status = 'Recusado';
+            updatedItemsCount++;
+            quoteChanged = true;
+          }
+        });
+
+        if (quoteChanged) {
+          syncQuoteStatusFromItems(q);
+        }
+      });
+
+      state.lastMonthlyCleanupMonth = currentMonthKey;
+      saveState();
+
+      if (updatedItemsCount > 0) {
+        renderAll();
+        showToast(`Fecho mensal: ${updatedItemsCount} peça(s) pendente(s) passada(s) a Recusado`);
       }
     }
 
@@ -2150,6 +2196,7 @@
       }
     });
 
+    runMonthlyPendingCleanup();
     renderAll();
     autoReconnectCloudIfSaved();
   </script>
