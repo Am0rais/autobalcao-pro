@@ -1163,17 +1163,23 @@
         .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
         .slice(0, 4);
 
-      // Top 5 Peças mais cotadas
-      const partCounts = {};
+      // Top 5 Referências mais cotadas
+      const refCounts = {};
       state.quotes.forEach(q => {
         (q.items || []).forEach(it => {
-          const name = (it.desc || '').trim().toUpperCase();
-          if (!name) return;
-          partCounts[name] = (partCounts[name] || 0) + Number(it.qty || 1);
+          const refCode = (it.ref || '').trim().toUpperCase();
+          if (!refCode || refCode === 'OEM') return;
+          if (!refCounts[refCode]) {
+            refCounts[refCode] = { count: 0, desc: (it.desc || '').trim().toUpperCase() };
+          }
+          refCounts[refCode].count += Number(it.qty || 1);
+          if (!refCounts[refCode].desc && it.desc) {
+            refCounts[refCode].desc = it.desc.trim().toUpperCase();
+          }
         });
       });
-      const top5Parts = Object.entries(partCounts)
-        .sort((a, b) => b[1] - a[1])
+      const top5Refs = Object.entries(refCounts)
+        .sort((a, b) => b[1].count - a[1].count)
         .slice(0, 5);
 
       // Dados para o mini gráfico de barras + linha
@@ -1360,22 +1366,22 @@
                     </button>
                   `;
                 }).join('')}
-              </div>
-            </div>
-
-            <!-- Cartão 3: TOP 5 PEÇAS MAIS COTADAS -->
+            <!-- Cartão 3: TOP 5 REFERÊNCIAS MAIS COTADAS -->
             <div class="bg-[#112138] border border-white/15 rounded-xl p-4 shadow-sm">
               <div class="flex items-center justify-between mb-3">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider">TOP 5 PEÇAS MAIS COTADAS</h3>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider">TOP 5 REFERÊNCIAS MAIS COTADAS</h3>
                 <span class="text-[10px] font-bold text-white/50 uppercase">HISTÓRICO</span>
               </div>
               <div class="divide-y divide-white/10">
-                ${top5Parts.length === 0 ? `
-                  <p class="text-xs text-white/60 py-6 text-center">Sem peças registadas.</p>
-                ` : top5Parts.map(([partName, count]) => `
-                  <button type="button" onclick="handleSearch('${escapeAttr(partName)}')" class="w-full py-2 flex items-center justify-between text-left hover:text-orange-400 transition gap-2">
-                    <span class="text-xs font-semibold text-white/90 truncate">${partName}</span>
-                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-white/10 text-orange-300 tabular-nums shrink-0">${count}x</span>
+                ${top5Refs.length === 0 ? `
+                  <p class="text-xs text-white/60 py-6 text-center">Sem referências registadas.</p>
+                ` : top5Refs.map(([refCode, info]) => `
+                  <button type="button" onclick="handleSearch('${escapeAttr(refCode)}')" class="w-full py-2 flex items-center justify-between text-left hover:text-orange-400 transition gap-2">
+                    <div class="min-w-0 flex items-center gap-2">
+                      <span class="text-xs font-mono font-extrabold text-orange-300 shrink-0">${refCode}</span>
+                      <span class="text-[11px] text-white/70 truncate">${info.desc || ''}</span>
+                    </div>
+                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-white/10 text-orange-300 tabular-nums shrink-0">${info.count}x</span>
                   </button>
                 `).join('')}
               </div>
