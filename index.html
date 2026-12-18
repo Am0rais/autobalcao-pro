@@ -20,7 +20,9 @@
               50: '#fff7ed',
               100: '#ffedd5',
               200: '#fed7aa',
-              500: '#E86C1F',
+              300: '#fdba74',
+              400: '#fb923c',
+              500: '#f97316',
               600: '#ea580c',
               700: '#c2410c',
             }
@@ -93,24 +95,29 @@
         <nav class="hidden lg:flex items-center gap-5 ml-3 text-xs font-bold tracking-wider uppercase">
           <button type="button" onclick="navigate('dashboard')" class="text-white/90 hover:text-orange-400 transition">ORÇAMENTOS</button>
           <button type="button" onclick="navigate('vehicles')" class="text-white/90 hover:text-orange-400 transition">VIATURAS</button>
-          <button type="button" onclick="openNewVehicleModal()" class="text-white/90 hover:text-orange-400 transition">+ NOVA MATRÍCULA</button>
-          <button type="button" onclick="openCloudModal()" class="text-white/90 hover:text-orange-400 transition">NUVEM</button>
-          <button type="button" onclick="openCompanyModal()" class="text-white/90 hover:text-orange-400 transition">CONFIGURAÇÕES</button>
+          <button type="button" id="nav-new-vehicle-btn" onclick="openNewVehicleModal()" class="text-white/90 hover:text-orange-400 transition">+ NOVA MATRÍCULA</button>
+          <button type="button" id="nav-cloud-btn" onclick="openCloudModal()" class="text-white/90 hover:text-orange-400 transition">NUVEM</button>
+          <button type="button" id="nav-config-btn" onclick="openCompanyModal()" class="text-white/90 hover:text-orange-400 transition">CONFIGURAÇÕES</button>
         </nav>
       </div>
 
-      <!-- Direita: Ocultar Margens + Assistente + Empresa + Viaturas -->
+      <!-- Direita: Ocultar Margens + Utilizadores + Apoio Balcão + Empresa + Viaturas + Utilizador -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <button type="button" onclick="toggleHideMargins()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-bold uppercase tracking-wider text-white transition" title="Ocultar ou mostrar margens internas">
+        <button type="button" id="header-margin-btn" onclick="toggleHideMargins()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-bold uppercase tracking-wider text-white transition" title="Ocultar ou mostrar margens internas">
           <span id="header-margin-icon">👁️</span>
           <span>OCULTAR MARGENS</span>
+        </button>
+
+        <button type="button" id="header-users-btn" onclick="openUsersModal()" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-bold uppercase tracking-wider text-white/95 hover:text-orange-400 transition" title="Gerir utilizadores e palavras-passe">
+          <span>👥</span>
+          <span>UTILIZADORES</span>
         </button>
 
         <button type="button" onclick="toggleAiDrawer(true)" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-[11px] font-bold uppercase tracking-wider text-white/90 hover:text-orange-400 transition">
           <span>APOIO BALCÃO</span>
         </button>
 
-        <button type="button" onclick="openCompanyModal()" class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162945] border border-white/10 text-[11px] font-bold uppercase tracking-wider text-white/95 hover:border-orange-400/50 transition">
+        <button type="button" id="header-company-btn" onclick="openCompanyModal()" class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162945] border border-white/10 text-[11px] font-bold uppercase tracking-wider text-white/95 hover:border-orange-400/50 transition">
           <span>👤</span>
           <span id="header-company-name" class="max-w-[150px] truncate">AUTOBALCÃO</span>
         </button>
@@ -120,6 +127,11 @@
           <span id="header-vehicle-count" class="text-xs font-extrabold text-orange-400 tabular-nums">7</span>
           <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400" title="Estado Nuvem"></span>
         </button>
+
+        <div id="header-user-pill" class="flex items-center gap-1.5 pl-2 border-l border-white/15">
+          <span id="header-active-user" class="px-2.5 py-1 rounded-lg bg-[#E86C1F]/20 border border-[#E86C1F]/40 text-[11px] font-extrabold text-orange-300 uppercase whitespace-nowrap">AM • Admin</span>
+          <button type="button" onclick="logoutUser()" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-rose-600/80 text-white text-[11px] font-bold transition" title="Terminar Sessão / Trocar Utilizador">Sair</button>
+        </div>
       </div>
     </div>
   </header>
@@ -135,7 +147,7 @@
           <span class="rail-label text-xs font-bold uppercase tracking-wider">Dashboard</span>
         </button>
 
-        <button type="button" onclick="openNewVehicleModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Nova Matrícula">
+        <button type="button" id="rail-new-vehicle-btn" onclick="openNewVehicleModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Nova Matrícula">
           <span class="w-8 text-center text-base shrink-0">🔍</span>
           <span class="rail-label text-xs font-bold uppercase tracking-wider">Nova Matrícula</span>
         </button>
@@ -145,27 +157,32 @@
           <span class="rail-label text-xs font-bold uppercase tracking-wider">Viaturas</span>
         </button>
 
+        <button type="button" id="rail-users-btn" onclick="openUsersModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Utilizadores">
+          <span class="w-8 text-center text-base shrink-0">👥</span>
+          <span class="rail-label text-xs font-bold uppercase tracking-wider">Utilizadores</span>
+        </button>
+
         <button type="button" onclick="toggleAiDrawer(true)" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Assistente IA">
           <span class="w-8 text-center text-base shrink-0">✨</span>
           <span class="rail-label text-xs font-bold uppercase tracking-wider">Assistente IA</span>
         </button>
 
-        <button type="button" onclick="openCloudModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Sincronização Nuvem">
+        <button type="button" id="rail-cloud-btn" onclick="openCloudModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Sincronização Nuvem">
           <span class="w-8 text-center text-base shrink-0">☁️</span>
           <span class="rail-label text-xs font-bold uppercase tracking-wider">Nuvem / Sync</span>
         </button>
 
-        <button type="button" onclick="openCompanyModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Empresa">
+        <button type="button" id="rail-company-btn" onclick="openCompanyModal()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Empresa">
           <span class="w-8 text-center text-base shrink-0">🏢</span>
           <span class="rail-label text-xs font-bold uppercase tracking-wider">Empresa</span>
         </button>
 
-        <button type="button" onclick="exportBackupJSON()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Exportar Backup JSON">
+        <button type="button" id="rail-export-btn" onclick="exportBackupJSON()" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left" title="Exportar Backup JSON">
           <span class="w-8 text-center text-base shrink-0">💾</span>
           <span class="rail-label text-xs font-bold uppercase tracking-wider">Exportar JSON</span>
         </button>
 
-        <label class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left cursor-pointer" title="Importar Backup JSON">
+        <label id="rail-import-btn" class="w-full py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-orange-400 flex items-center gap-3 transition text-left cursor-pointer" title="Importar Backup JSON">
           <span class="w-8 text-center text-base shrink-0">📂</span>
           <span class="rail-label text-xs font-bold uppercase tracking-wider">Importar JSON</span>
           <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
@@ -467,6 +484,55 @@
     </div>
   </div>
 
+  <!-- MODAL: LOGIN DE UTILIZADORES -->
+  <div id="login-modal" class="no-print hidden fixed inset-0 z-[60] bg-[#0E192D]/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#112138] border border-white/15 rounded-3xl shadow-2xl overflow-hidden text-white">
+      <div class="px-6 pt-7 pb-5 text-center border-b border-white/10">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#E86C1F] text-white flex items-center justify-center shadow-lg mb-3">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+          </svg>
+        </div>
+        <h2 class="text-xl font-extrabold tracking-wide uppercase">AUTOBALCÃO <span class="text-[#E86C1F]">PRO</span></h2>
+        <p class="text-xs text-white/65 mt-1">Inicie sessão para aceder aos orçamentos</p>
+      </div>
+      <form onsubmit="submitLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-white/60 mb-1.5">Utilizador</label>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <button type="button" onclick="selectLoginUser('AM')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-[#E86C1F] text-xs font-extrabold uppercase transition border border-white/10">AM (Admin)</button>
+            <button type="button" onclick="selectLoginUser('JC')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-[#E86C1F] text-xs font-extrabold uppercase transition border border-white/10">JC (Cliente)</button>
+          </div>
+          <input id="login-username" type="text" required placeholder="Ex: AM ou JC" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1526] border border-white/15 text-sm font-bold uppercase text-white placeholder-white/40 focus:outline-none focus:border-[#E86C1F]" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-white/60 mb-1.5">Palavra-passe</label>
+          <input id="login-password" type="password" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B1526] border border-white/15 text-sm font-bold text-white placeholder-white/40 focus:outline-none focus:border-[#E86C1F]" />
+        </div>
+        <div id="login-error" class="hidden text-xs font-semibold text-rose-300 bg-rose-500/15 border border-rose-400/30 rounded-xl px-3 py-2"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#E86C1F] hover:bg-orange-500 text-white text-sm font-extrabold uppercase tracking-wider shadow-lg transition">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GERIR UTILIZADORES (APENAS ADMIN AM) -->
+  <div id="users-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-float border border-stone-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-[#0E192D] text-white">
+        <div>
+          <h3 class="text-base font-bold">👥 Utilizadores e Palavras-passe</h3>
+          <p class="text-xs text-white/70">Gerir acessos de AM (Admin) e JC (Cliente).</p>
+        </div>
+        <button type="button" onclick="closeUsersModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/80">✕</button>
+      </div>
+      <div id="users-modal-list" class="p-6 space-y-3"></div>
+      <div class="px-6 py-4 bg-stone-50 border-t border-stone-100 flex justify-end gap-2">
+        <button type="button" onclick="closeUsersModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-white">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="no-print hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#0E192D] text-white border border-white/15 text-xs font-semibold px-4 py-3 rounded-2xl shadow-float flex items-center gap-2">
     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -476,9 +542,18 @@
   <script>
     const STORAGE_KEY = 'autobalcao_pro_v1_state';
     const CLOUD_SETTINGS_KEY = 'autobalcao_cloud_settings_v1';
+    const SESSION_USER_KEY = 'autobalcao_session_user';
+
+    function createDefaultUsers() {
+      return [
+        { username: 'AM', name: 'AM (Admin)', role: 'admin', password: '1234', clientKey: '' },
+        { username: 'JC', name: 'JC', role: 'client', password: '1111', clientKey: 'JC' }
+      ];
+    }
 
     function createSeedState() {
       return {
+        users: createDefaultUsers(),
         company: {
           name: 'AutoBalcão Peças Auto, Lda.',
           nif: '509 123 456',
@@ -844,6 +919,7 @@
         return {
           ...seed,
           ...parsed,
+          users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : createDefaultUsers(),
           company: { ...seed.company, ...(parsed.company || {}) },
           whatsappTemplate: { ...seed.whatsappTemplate, ...(parsed.whatsappTemplate || {}) },
           vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : seed.vehicles,
@@ -857,6 +933,151 @@
 
     let state = loadState();
     let isApplyingRemoteCloud = false;
+
+    function getActiveUser() {
+      try {
+        const username = sessionStorage.getItem(SESSION_USER_KEY);
+        if (!username) return null;
+        return (state.users || []).find(u => u.username.toUpperCase() === username.toUpperCase()) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isAdminUser() {
+      const u = getActiveUser();
+      return !u || u.role === 'admin';
+    }
+
+    function isClientUser() {
+      const u = getActiveUser();
+      return Boolean(u && u.role === 'client');
+    }
+
+    function shouldHideMargins() {
+      return isClientUser() || Boolean(state.hideMargins);
+    }
+
+    function getVisibleVehicles() {
+      const u = getActiveUser();
+      if (u && u.role === 'client') {
+        const key = (u.clientKey || u.username || '').trim().toUpperCase();
+        return (state.vehicles || []).filter(v => (v.clientName || '').trim().toUpperCase() === key);
+      }
+      return state.vehicles || [];
+    }
+
+    function getVisibleQuotes() {
+      const u = getActiveUser();
+      if (u && u.role === 'client') {
+        const allowedVehicleIds = new Set(getVisibleVehicles().map(v => v.id));
+        return (state.quotes || []).filter(q => allowedVehicleIds.has(q.vehicleId));
+      }
+      return state.quotes || [];
+    }
+
+    function selectLoginUser(username) {
+      const input = document.getElementById('login-username');
+      const pwd = document.getElementById('login-password');
+      if (input) input.value = username;
+      document.getElementById('login-error')?.classList.add('hidden');
+      if (pwd) { pwd.value = ''; pwd.focus(); }
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const username = (document.getElementById('login-username')?.value || '').trim().toUpperCase();
+      const password = (document.getElementById('login-password')?.value || '').trim();
+      const errEl = document.getElementById('login-error');
+      const user = (state.users || []).find(u => u.username.toUpperCase() === username && String(u.password) === password);
+      if (!user) {
+        if (errEl) {
+          errEl.textContent = 'Utilizador ou palavra-passe incorretos.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      sessionStorage.setItem(SESSION_USER_KEY, user.username);
+      document.getElementById('login-modal')?.classList.add('hidden');
+      state.activeView = 'dashboard';
+      state.selectedVehicleId = null;
+      state.selectedQuoteId = null;
+      renderAll();
+      showToast(`Bem-vindo, ${user.name}!`);
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem(SESSION_USER_KEY);
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-error')?.classList.add('hidden');
+      document.getElementById('login-modal')?.classList.remove('hidden');
+    }
+
+    function openUsersModal() {
+      if (!isAdminUser()) { showToast('Apenas o administrador (AM) pode gerir utilizadores.'); return; }
+      const list = document.getElementById('users-modal-list');
+      if (list) {
+        list.innerHTML = (state.users || []).map((u, idx) => `
+          <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50/60 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-extrabold text-stone-900">${escapeAttr(u.name)} <span class="text-xs font-mono text-stone-500">(${escapeAttr(u.username)})</span></p>
+                <p class="text-[11px] font-semibold uppercase tracking-wider ${u.role === 'admin' ? 'text-orange-600' : 'text-sky-600'}">${u.role === 'admin' ? 'Administrador • Acesso total' : `Cliente • Filtra por "${escapeAttr(u.clientKey || u.username)}"`}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-bold text-stone-500 shrink-0">Palavra-passe:</label>
+              <input id="user-pwd-${idx}" type="text" value="${escapeAttr(u.password)}" class="flex-1 px-3 py-1.5 rounded-lg border border-stone-200 bg-white text-xs font-mono font-bold focus:outline-none focus:border-brand-500" />
+              <button type="button" onclick="saveUserPassword(${idx})" class="px-3 py-1.5 rounded-lg bg-[#E86C1F] hover:bg-orange-600 text-white text-xs font-bold transition">Guardar</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('users-modal')?.classList.remove('hidden');
+    }
+
+    function closeUsersModal() {
+      document.getElementById('users-modal')?.classList.add('hidden');
+    }
+
+    function saveUserPassword(idx) {
+      const input = document.getElementById(`user-pwd-${idx}`);
+      const newPwd = (input?.value || '').trim();
+      if (!newPwd) { showToast('A palavra-passe não pode ficar vazia.'); return; }
+      if (!state.users[idx]) return;
+      state.users[idx].password = newPwd;
+      saveState();
+      showToast(`Palavra-passe de ${state.users[idx].username} atualizada!`);
+    }
+
+    function applyRoleVisibility() {
+      const isClient = isClientUser();
+      const user = getActiveUser();
+      const activeUserEl = document.getElementById('header-active-user');
+      if (activeUserEl) {
+        activeUserEl.textContent = user ? `${user.username} • ${user.role === 'admin' ? 'Admin' : 'Cliente'}` : 'Iniciar Sessão';
+      }
+      [
+        'header-margin-btn',
+        'header-users-btn',
+        'header-company-btn',
+        'nav-new-vehicle-btn',
+        'nav-cloud-btn',
+        'nav-config-btn',
+        'rail-users-btn',
+        'rail-cloud-btn',
+        'rail-company-btn',
+        'rail-export-btn',
+        'rail-import-btn',
+        'rail-new-vehicle-btn',
+        'sync-status-card'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.display = isClient ? 'none' : '';
+      });
+    }
 
     function saveState() {
       try {
@@ -897,11 +1118,11 @@
     }
 
     function getVehicleById(id) {
-      return state.vehicles.find(v => v.id === id) || null;
+      return getVisibleVehicles().find(v => v.id === id) || null;
     }
 
     function getQuotesByVehicle(vehicleId) {
-      return state.quotes.filter(q => q.vehicleId === vehicleId);
+      return getVisibleQuotes().filter(q => q.vehicleId === vehicleId);
     }
 
     function calcQuoteTotals(quote) {
@@ -953,6 +1174,7 @@
     }
 
     function toggleHideMargins() {
+      if (isClientUser()) return;
       state.hideMargins = !state.hideMargins;
       saveState();
       renderAll();
@@ -964,12 +1186,12 @@
       const headerCompanyEl = document.getElementById('header-company-name');
       const bubbleCompanyEl = document.getElementById('bubble-company-name');
       const marginIconEl = document.getElementById('header-margin-icon');
-      const sorted = [...state.vehicles].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+      const sorted = [...getVisibleVehicles()].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
 
       if (headerCountEl) headerCountEl.textContent = String(sorted.length);
       if (headerCompanyEl) headerCompanyEl.textContent = (state.company?.name || 'AUTOBALCÃO').toUpperCase();
       if (bubbleCompanyEl) bubbleCompanyEl.textContent = (state.company?.name || 'BALCÃO AUTO').toUpperCase();
-      if (marginIconEl) marginIconEl.textContent = state.hideMargins ? '🙈' : '👁️';
+      if (marginIconEl) marginIconEl.textContent = shouldHideMargins() ? '🙈' : '👁️';
     }
 
     function toggleLeftRail() {
@@ -981,7 +1203,7 @@
       const val = (document.getElementById('dash-plate-input')?.value || '').trim();
       if (!val) return;
       const existing = findExistingVehicleByPlate(val);
-      if (existing) {
+      if (existing && getVehicleById(existing.id)) {
         navigate('vehicle', { vehicleId: existing.id });
       } else {
         handleSearch(val);
@@ -997,31 +1219,54 @@
 
     function renderDashboard() {
       let pendingTotal = 0;
+      let pendingTotalWithVat = 0;
       let pendingCount = 0;
       let acceptedTotal = 0;
       let marginTotal = 0;
+      let clientReceivableWithVat = 0;
+      let clientPayableWithVat = 0;
+      const visibleQuotes = getVisibleQuotes();
+      const visibleVehicles = getVisibleVehicles();
+      const isClient = isClientUser();
 
       const hasPendingItems = (q) => (q.items || []).some(i => i.status === 'Pendente');
 
-      state.quotes.forEach(q => {
+      visibleQuotes.forEach(q => {
         const t = calcQuoteTotals(q);
+        const vatRate = Number(q.vatRate ?? 23);
+        const vatFactor = 1 + vatRate / 100;
+
         if (hasPendingItems(q)) {
           pendingTotal += t.pendingSubtotal;
+          pendingTotalWithVat += t.pendingSubtotal * vatFactor;
           pendingCount++;
         }
         if (q.status === 'Aprovado' || q.status === 'Parcial') {
           acceptedTotal += t.acceptedSubtotal;
           marginTotal += t.marginValue;
         }
+        if (isClient) {
+          (q.items || []).forEach(item => {
+            if (item.status === 'Aceite') {
+              const qty = Number(item.qty || 1);
+              const sell = Number(item.sellPrice || 0);
+              const disc = Number(item.discountPct || 0);
+              const gross = qty * sell;
+              const net = gross * (1 - disc / 100);
+              clientReceivableWithVat += gross * vatFactor;
+              clientPayableWithVat += net * vatFactor;
+            }
+          });
+        }
       });
 
       const activeNotes = state.notes.filter(n => !n.done);
-      const recentVehicles = [...state.vehicles]
+      const recentVehicles = [...visibleVehicles]
         .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
         .slice(0, 4);
 
       const refCounts = {};
-      state.quotes.forEach(q => {
+      visibleQuotes.forEach(q => {
         (q.items || []).forEach(it => {
           const refCode = (it.ref || '').trim().toUpperCase();
           if (!refCode || refCode === 'OEM') return;
@@ -1038,10 +1283,10 @@
         .sort((a, b) => b[1].count - a[1].count)
         .slice(0, 5);
 
-      const chartQuotes = [...state.quotes].slice(0, 10).reverse();
-      const maxVal = Math.max(100, ...chartQuotes.map(q => calcQuoteTotals(q).totalAllLines));
+      const chartQuotes = [...visibleQuotes].slice(0, 10).reverse();
+      const maxVal = Math.max(100, ...chartQuotes.map(q => calcQuoteTotals(q).totalWithVat));
 
-      const tableQuotes = [...state.quotes].sort((a, b) => {
+      const tableQuotes = [...visibleQuotes].sort((a, b) => {
         const ap = hasPendingItems(a) ? 0 : 1;
         const bp = hasPendingItems(b) ? 0 : 1;
         if (ap !== bp) return ap - bp;
@@ -1068,36 +1313,22 @@
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                 </button>
               </form>
+              <button type="button" onclick="navigate('vehicles')" class="w-full bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between transition">
+                <span>HISTÓRICO DE VIATURAS (${visibleVehicles.length})</span>
+                <span>▸</span>
+              </button>
+              ${isClient ? '' : `
               <button type="button" onclick="openNewVehicleModal()" class="w-full bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded flex items-center justify-between transition">
                 <span>PESQUISA AVANÇADA / NOVO ORÇAMENTO</span>
                 <span class="text-orange-400">▸</span>
               </button>
+              `}
             </div>
 
-            <!-- Painel 2: ÁREA DE BALCÃO -->
-            <div class="bg-[#112138] border border-white/15 rounded-xl p-4 space-y-2 shadow-sm">
-              <h2 class="text-xs font-extrabold uppercase tracking-wider text-center text-white/95 mb-1">ÁREA DE BALCÃO</h2>
-              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
-                <span>VISÃO GERAL (ACEITE)</span>
-                <span class="text-emerald-400 tabular-nums">${formatEUR(acceptedTotal)} ▸</span>
-              </div>
-              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
-                <span>ORÇAMENTOS PENDENTES (${pendingCount})</span>
-                <span class="text-amber-300 tabular-nums">${formatEUR(pendingTotal)} ▸</span>
-              </div>
-              <button type="button" onclick="navigate('vehicles')" class="w-full bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between transition">
-                <span>HISTÓRICO DE VIATURAS (${state.vehicles.length})</span>
-                <span>▸</span>
-              </button>
-              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
-                <span>MARGEM ESTIMADA</span>
-                <span class="text-sky-300 tabular-nums">${state.hideMargins ? '•••' : formatEUR(marginTotal)} ▸</span>
-              </div>
-            </div>
-
-            <!-- Painel 3: FERRAMENTAS & NOTAS RÁPIDAS -->
+            <!-- Painel 2: FERRAMENTAS & NOTAS RÁPIDAS -->
             <div class="bg-[#112138] border border-white/15 rounded-xl p-4 space-y-2 shadow-sm">
               <h2 class="text-xs font-extrabold uppercase tracking-wider text-center text-white/95 mb-1">FERRAMENTAS &amp; NOTAS RÁPIDAS</h2>
+              ${isClient ? '' : `
               <button type="button" onclick="openCloudModal()" class="w-full bg-[#0B1526] hover:bg-[#162945] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between transition">
                 <span>SINCRONIZAR NUVEM</span>
                 <span>▸</span>
@@ -1106,6 +1337,7 @@
                 <span>EXPORTAR CÓPIA (JSON)</span>
                 <span>▸</span>
               </button>
+              `}
               <form onsubmit="addQuickNote(event)" class="flex items-stretch pt-0.5">
                 <input id="quick-note-input" type="text" placeholder="Nota rápida de balcão (${activeNotes.length} ativas)..." class="flex-1 bg-white text-slate-900 placeholder-slate-400 text-xs px-3 py-2 rounded-l focus:outline-none" />
                 <button type="submit" class="px-3 bg-[#E86C1F] hover:bg-orange-500 text-white text-xs font-extrabold uppercase rounded-r transition">+</button>
@@ -1122,6 +1354,38 @@
                   `).join('')}
                 </div>
               ` : ''}
+            </div>
+
+            <!-- Painel 3: ÁREA DE BALCÃO -->
+            <div class="bg-[#112138] border border-white/15 rounded-xl p-4 space-y-2 shadow-sm">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-center text-white/95 mb-1">ÁREA DE BALCÃO</h2>
+              ${isClient ? `
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>A RECEBER (CLIENTES)</span>
+                <span class="text-emerald-400 tabular-nums">${formatEUR(clientReceivableWithVat)} ▸</span>
+              </div>
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>A PAGAR (FORNECEDOR)</span>
+                <span class="text-orange-400 tabular-nums">${formatEUR(clientPayableWithVat)} ▸</span>
+              </div>
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>ORÇAMENTOS PENDENTES (${pendingCount})</span>
+                <span class="text-amber-300 tabular-nums">${formatEUR(pendingTotalWithVat)} ▸</span>
+              </div>
+              ` : `
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>VISÃO GERAL (ACEITE)</span>
+                <span class="text-emerald-400 tabular-nums">${formatEUR(acceptedTotal)} ▸</span>
+              </div>
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>ORÇAMENTOS PENDENTES (${pendingCount})</span>
+                <span class="text-amber-300 tabular-nums">${formatEUR(pendingTotal)} ▸</span>
+              </div>
+              <div class="w-full bg-[#0B1526] border border-white/10 text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2 rounded flex items-center justify-between">
+                <span>MARGEM ESTIMADA</span>
+                <span class="text-sky-300 tabular-nums">${shouldHideMargins() ? '•••' : formatEUR(marginTotal)} ▸</span>
+              </div>
+              `}
             </div>
           </div>
 
@@ -1174,7 +1438,7 @@
               </div>
               <div class="h-32 flex items-end justify-between gap-2 px-2 pt-4 pb-1 border-b border-white/10">
                 ${chartQuotes.map(q => {
-                  const val = calcQuoteTotals(q).totalAllLines;
+                  const val = calcQuoteTotals(q).totalWithVat;
                   const pct = Math.max(14, Math.min(100, Math.round((val / maxVal) * 100)));
                   const isOk = q.status === 'Aprovado' || q.status === 'Parcial';
                   return `
@@ -1297,7 +1561,8 @@
     }
 
     function renderVehicleView() {
-      const vehicle = getVehicleById(state.selectedVehicleId) || state.vehicles[0];
+      const visibleVehicles = getVisibleVehicles();
+      const vehicle = getVehicleById(state.selectedVehicleId) || visibleVehicles[0];
       if (!vehicle) return renderDashboard();
       state.selectedVehicleId = vehicle.id;
       const vQuotes = getQuotesByVehicle(vehicle.id);
@@ -1318,8 +1583,10 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="navigate('dashboard')" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">← Voltar</button>
+              ${isClientUser() ? '' : `
               <button type="button" onclick="requestDeleteVehicle('${vehicle.id}')" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-600 transition">🗑️ Apagar Viatura</button>
               <button type="button" onclick="createQuoteForVehicle('${vehicle.id}')" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-sm">+ Novo Orçamento</button>
+              `}
             </div>
           </div>
 
@@ -1341,9 +1608,14 @@
                           </div>
                           <p class="text-xs text-stone-500 mt-1">${(q.items || []).length} linha(s) de peça</p>
                         </div>
-                        <span class="text-base font-extrabold text-stone-900 tabular-nums">${formatEUR(t.totalAllLines)}</span>
+                        <div class="text-right">
+                          <span class="text-base font-extrabold text-stone-900 tabular-nums">${formatEUR(t.totalWithVat)}</span>
+                          <span class="block text-[10px] font-semibold text-stone-400">c/ IVA (${t.vatRate}%)</span>
+                        </div>
                       </button>
+                      ${isClientUser() ? '' : `
                       <button type="button" onclick="requestDeleteQuote('${q.id}')" class="shrink-0 p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold transition" title="Apagar orçamento">🗑️</button>
+                      `}
                     </div>
                   `;
                 }).join('')}
@@ -1355,12 +1627,12 @@
     }
 
     function renderQuoteView() {
-      const quote = state.quotes.find(q => q.id === state.selectedQuoteId);
+      const quote = getVisibleQuotes().find(q => q.id === state.selectedQuoteId);
       if (!quote) return renderVehicleView();
       const vehicle = getVehicleById(quote.vehicleId);
       const t = calcQuoteTotals(quote);
       const items = Array.isArray(quote.items) ? quote.items : [];
-
+      const hideMargins = shouldHideMargins();
       return `
         <div class="max-w-[1460px] mx-auto space-y-6">
           <div class="print-shadow-none bg-white rounded-3xl p-6 border border-stone-200/80 shadow-card flex flex-wrap items-center justify-between gap-4">
@@ -1392,9 +1664,11 @@
                 <button type="button" onclick="sendQuoteWhatsApp('${quote.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">💬 Enviar WhatsApp</button>
                 <button type="button" onclick="openWhatsappConfigModal()" class="px-2.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold border-l border-emerald-500/40 transition" title="Configurar texto do WhatsApp">⚙️</button>
               </div>
-              <button type="button" onclick="toggleHideMargins()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">${state.hideMargins ? '👁️ Mostrar Margem' : '🙈 Ocultar Margem'}</button>
               <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">🖨️ Imprimir</button>
+              ${isClientUser() ? '' : `
+              <button type="button" onclick="toggleHideMargins()" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">${hideMargins ? '👁️ Mostrar Margem' : '🙈 Ocultar Margem'}</button>
               <button type="button" onclick="requestDeleteQuote('${quote.id}')" class="px-3.5 py-2 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50">🗑️ Apagar</button>
+              `}
             </div>
           </div>
 
@@ -1402,7 +1676,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-bold text-stone-900">Linhas do Orçamento (${items.length})</h2>
-                <p class="text-xs text-stone-500">Sequência: Referência, Descrição, Qtd, Custo €, Margem %, Venda Unit., Desc. %, Estado e Total.</p>
+                <p class="text-xs text-stone-500">Sequência: Referência, Descrição, Qtd, ${hideMargins ? '' : 'Custo €, Margem %, '}Venda Unit., Desc. %, Estado e Total.</p>
               </div>
               <div class="no-print flex flex-wrap items-center gap-2">
                 <button type="button" onclick="quickPasteAiToQuote('${quote.id}')" class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold transition">✨ Colar Pedido &amp; Criar Linhas</button>
@@ -1411,14 +1685,14 @@
             </div>
 
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse ${state.hideMargins ? 'min-w-[740px]' : 'min-w-[920px]'}">
+              <table class="w-full text-left border-collapse ${hideMargins ? 'min-w-[780px]' : 'min-w-[960px]'}">
                 <thead>
                   <tr class="border-b border-stone-200 text-[10px] font-bold uppercase tracking-wider text-stone-400">
                     <th class="py-2 pr-2 min-w-[195px]">Referência</th>
-                    <th class="py-2 px-2 min-w-[270px]">Descrição</th>
+                    <th class="py-2 px-2 min-w-[260px]">Descrição</th>
                     <th class="py-2 px-2 w-16">Qtd</th>
-                    ${state.hideMargins ? '' : `<th class="py-2 px-2 w-24">Custo €</th>`}
-                    ${state.hideMargins ? '' : `<th class="py-2 px-2 w-24">Margem %</th>`}
+                    ${hideMargins ? '' : `<th class="py-2 px-2 w-24">Custo €</th>`}
+                    ${hideMargins ? '' : `<th class="py-2 px-2 w-24">Margem %</th>`}
                     <th class="py-2 px-2 w-24">Venda Unit.</th>
                     <th class="py-2 px-2 w-20">Desc. %</th>
                     <th class="py-2 px-2 w-32">Estado</th>
@@ -1429,7 +1703,7 @@
                 <tbody class="divide-y divide-stone-100 text-xs">
                   ${items.length === 0 ? `
                     <tr>
-                      <td colspan="${state.hideMargins ? '8' : '10'}" class="py-6 text-center text-stone-400">Sem linhas neste orçamento. Clique em "+ Adicionar Peça".</td>
+                      <td colspan="${hideMargins ? '8' : '10'}" class="py-6 text-center text-stone-400">Sem linhas neste orçamento. Clique em "+ Adicionar Peça".</td>
                     </tr>
                   ` : items.map(item => {
                     const qty = Number(item.qty || 1);
@@ -1448,18 +1722,18 @@
                         <td class="py-2 pr-2 min-w-[195px]">
                           <input type="text" value="${escapeAttr(item.ref)}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'ref', this.value)" placeholder="Ref. (até ~25+ car.)" class="w-full min-w-[185px] px-2.5 py-1.5 rounded-lg border border-stone-200 font-mono text-xs uppercase focus:outline-none focus:border-brand-500" />
                         </td>
-                        <td class="py-2 px-2 min-w-[270px]">
-                          <input type="text" value="${escapeAttr(item.desc)}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'desc', this.value)" placeholder="Descrição da peça" class="w-full min-w-[260px] px-2.5 py-1.5 rounded-lg border border-stone-200 font-semibold text-xs uppercase focus:outline-none focus:border-brand-500" />
+                        <td class="py-2 px-2 min-w-[260px]">
+                          <input type="text" value="${escapeAttr(item.desc)}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'desc', this.value)" placeholder="Descrição da peça" class="w-full min-w-[250px] px-2.5 py-1.5 rounded-lg border border-stone-200 font-semibold text-xs uppercase focus:outline-none focus:border-brand-500" />
                         </td>
                         <td class="py-2 px-2">
                           <input type="number" min="1" value="${qty}" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'qty', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-500" />
                         </td>
-                        ${state.hideMargins ? '' : `
+                        ${hideMargins ? '' : `
                           <td class="py-2 px-2">
                             <input type="number" step="0.01" value="${cost}" placeholder="0.00" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'costPrice', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-500" />
                           </td>
                         `}
-                        ${state.hideMargins ? '' : `
+                        ${hideMargins ? '' : `
                           <td class="py-2 px-2">
                             <input type="number" step="0.1" value="${margin}" placeholder="0" onchange="updateQuoteLine('${quote.id}', '${item.id}', 'marginPct', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-xs tabular-nums focus:outline-none focus:border-brand-500" />
                           </td>
@@ -1507,7 +1781,7 @@
                   <span class="font-bold text-stone-800 tabular-nums">${formatEUR(t.vatAmount)}</span>
                 </div>
                 <p class="text-base font-extrabold text-stone-900 pt-1">Total c/ IVA: <span class="text-brand-600 tabular-nums">${formatEUR(t.totalWithVat)}</span></p>
-                ${state.hideMargins ? '' : `<p class="text-[11px] text-stone-500">Margem estimada: <span class="font-bold text-stone-700 tabular-nums">${formatEUR(t.marginValue)}</span></p>`}
+                ${hideMargins ? '' : `<p class="text-[11px] text-stone-500">Margem estimada: <span class="font-bold text-stone-700 tabular-nums">${formatEUR(t.marginValue)}</span></p>`}
               </div>
             </div>
           </div>
@@ -1517,14 +1791,14 @@
 
     function renderSearchView() {
       const qStr = (state.searchQuery || '').trim().toLowerCase();
-      const matchedVehicles = state.vehicles.filter(v =>
+      const matchedVehicles = getVisibleVehicles().filter(v =>
         (v.plate || '').toLowerCase().includes(qStr) ||
         (v.make || '').toLowerCase().includes(qStr) ||
         (v.model || '').toLowerCase().includes(qStr) ||
         (v.vin || '').toLowerCase().includes(qStr) ||
         (v.clientName || '').toLowerCase().includes(qStr)
       );
-      const matchedQuotes = state.quotes.filter(q => {
+      const matchedQuotes = getVisibleQuotes().filter(q => {
         const v = getVehicleById(q.vehicleId);
         const matchHeader = (q.number || '').toLowerCase().includes(qStr) ||
           (v?.plate || '').toLowerCase().includes(qStr) ||
@@ -1578,7 +1852,10 @@
                         <span class="text-xs font-bold text-stone-800 ml-2">${q.number}</span>
                         <p class="text-xs text-stone-500 mt-1">${(q.items || []).map(i => i.desc).filter(Boolean).join(', ')}</p>
                       </div>
-                      <span class="text-sm font-extrabold text-stone-900 tabular-nums">${formatEUR(t.totalAllLines)}</span>
+                      <div class="text-right">
+                        <span class="text-sm font-extrabold text-stone-900 tabular-nums">${formatEUR(t.totalWithVat)}</span>
+                        <span class="block text-[10px] font-semibold text-stone-400">c/ IVA (${t.vatRate}%)</span>
+                      </div>
                     </button>
                   `;
                 }).join('')}
@@ -1590,7 +1867,7 @@
     }
 
     function renderAllVehiclesView() {
-      const sorted = [...state.vehicles].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+      const sorted = [...getVisibleVehicles()].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
 
       return `
         <div class="max-w-[1460px] mx-auto space-y-6">
@@ -1602,7 +1879,9 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" onclick="navigate('dashboard')" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">← Voltar</button>
+              ${isClientUser() ? '' : `
               <button type="button" onclick="openNewVehicleModal()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-sm">+ Nova viatura</button>
+              `}
             </div>
           </div>
 
@@ -1630,7 +1909,9 @@
                         <p class="text-sm font-bold text-stone-800 truncate">${v.make || ''} ${v.model || ''} ${v.year ? `(${v.year})` : ''}</p>
                         <p class="text-xs text-stone-500 truncate mt-0.5">${v.clientName ? `Cliente: ${v.clientName}` : 'Sem cliente indicado'}</p>
                       </button>
+                      ${isClientUser() ? '' : `
                       <button type="button" onclick="requestDeleteVehicle('${v.id}')" class="shrink-0 p-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold transition" title="Apagar viatura">🗑️</button>
+                      `}
                     </div>
                   `;
                 }).join('')}
@@ -1652,6 +1933,7 @@
     }
 
     function renderAll() {
+      applyRoleVisibility();
       renderSidebar();
       renderMain();
     }
@@ -1886,6 +2168,7 @@
     let pendingDeleteQuoteId = null;
     let pendingDeleteQuoteTimer = null;
     function requestDeleteQuote(quoteId) {
+      if (isClientUser()) return;
       const q = state.quotes.find(x => x.id === quoteId);
       if (!q) return;
       if (pendingDeleteQuoteId === quoteId) {
@@ -1912,6 +2195,7 @@
     let pendingDeleteVehicleId = null;
     let pendingDeleteVehicleTimer = null;
     function requestDeleteVehicle(vehicleId) {
+      if (isClientUser()) return;
       const v = getVehicleById(vehicleId);
       if (!v) return;
       if (pendingDeleteVehicleId === vehicleId) {
@@ -1936,6 +2220,7 @@
     }
 
     function openNewVehicleModal() {
+      if (isClientUser()) return;
       document.getElementById('nv-duplicate-alert')?.classList.add('hidden');
       document.getElementById('new-vehicle-modal')?.classList.remove('hidden');
       setTimeout(() => document.getElementById('nv-plate')?.focus(), 50);
@@ -2045,6 +2330,7 @@
     }
 
     function openCompanyModal() {
+      if (isClientUser()) return;
       document.getElementById('co-name').value = state.company.name || '';
       document.getElementById('co-nif').value = state.company.nif || '';
       document.getElementById('co-phone').value = state.company.phone || '';
@@ -2071,6 +2357,7 @@
     }
 
     function exportBackupJSON() {
+      if (isClientUser()) return;
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2082,6 +2369,7 @@
     }
 
     function importBackupJSON(event) {
+      if (isClientUser()) return;
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2106,6 +2394,7 @@
 
     // Nuvem Firebase
     function openCloudModal() {
+      if (isClientUser()) return;
       try {
         const saved = JSON.parse(localStorage.getItem(CLOUD_SETTINGS_KEY) || 'null');
         if (saved?.workspaceCode) document.getElementById('cloud-workspace-code').value = saved.workspaceCode;
@@ -2427,7 +2716,7 @@
       if (!aiExtractedItems.length) return;
       let quote = aiTargetQuoteId ? state.quotes.find(q => q.id === aiTargetQuoteId) : null;
       if (!quote) {
-        const targetVeh = state.activeView === 'vehicle' ? getVehicleById(state.selectedVehicleId) : state.vehicles[0];
+        const targetVeh = state.activeView === 'vehicle' ? getVehicleById(state.selectedVehicleId) : getVisibleVehicles()[0];
         if (!targetVeh) return;
         const qId = 'q-' + Date.now().toString(36);
         quote = { id: qId, number: `ORC-2026-${String(state.quotes.length + 1).padStart(3, '0')}`, vehicleId: targetVeh.id, createdAt: new Date().toISOString(), status: 'Pendente', vatRate: 23, notes: '', items: [] };
@@ -2466,10 +2755,14 @@
         closeWhatsappConfigModal();
         closeCloudModal();
         closeAiModal();
+        closeUsersModal();
       }
     });
 
     runMonthlyPendingCleanup();
+    if (!getActiveUser()) {
+      document.getElementById('login-modal')?.classList.remove('hidden');
+    }
     renderAll();
   </script>
 </body>
