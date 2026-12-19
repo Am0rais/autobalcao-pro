@@ -371,42 +371,56 @@
     </div>
   </div>
 
-  <!-- MODAL: DADOS DA EMPRESA -->
-  <div id="company-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/55 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-float border border-stone-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+  <!-- MODAL: EDITAR VIATURA (APENAS ADMIN AM) -->
+  <div id="edit-vehicle-modal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-float border border-stone-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-[#0E192D] text-white">
         <div>
-          <h3 class="text-base font-bold text-stone-900">Dados do Balcão / Empresa</h3>
-          <p class="text-xs text-stone-500">Aparecem no cabeçalho dos orçamentos e impressões.</p>
+          <h3 class="text-base font-bold">✏️ Editar Viatura</h3>
+          <p class="text-xs text-white/70">Altere matrícula, marca, modelo, VIN ou associe um cliente.</p>
         </div>
-        <button type="button" onclick="closeCompanyModal()" class="w-8 h-8 rounded-lg hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
+        <button type="button" onclick="closeEditVehicleModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/80">✕</button>
       </div>
-      <form onsubmit="submitCompany(event)" class="p-6 space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Nome Comercial</label>
-          <input id="co-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm font-semibold focus:outline-none focus:border-brand-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+      <form onsubmit="submitEditVehicle(event)" class="p-6 space-y-4">
+        <input id="ev-id" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">NIF</label>
-            <input id="co-nif" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-500" />
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Matrícula *</label>
+            <input id="ev-plate" type="text" required placeholder="Ex: AB-12-CD" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm font-bold uppercase focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Marca *</label>
+            <input id="ev-make" type="text" required placeholder="Ex: BMW, Peugeot, VW..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm uppercase focus:outline-none focus:border-brand-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Modelo</label>
+            <input id="ev-model" type="text" placeholder="Ex: 3, 308, Golf..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Ano</label>
+            <input id="ev-year" type="number" min="1950" max="2030" placeholder="2019" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">VIN / Nº Chassis</label>
+          <input id="ev-vin" type="text" placeholder="Opcional (17 caracteres)" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm uppercase font-mono focus:outline-none focus:border-brand-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Cliente / Oficina</label>
+            <input id="ev-client" list="clients-datalist" type="text" placeholder="Ex: JC, AP..." class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm font-semibold focus:outline-none focus:border-brand-500" />
+            <datalist id="clients-datalist"></datalist>
           </div>
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Telefone</label>
-            <input id="co-phone" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-500" />
+            <input id="ev-phone" type="text" placeholder="910 000 000" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-500" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Email</label>
-          <input id="co-email" type="email" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Morada</label>
-          <input id="co-address" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-500" />
-        </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeCompanyModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-xs font-semibold text-white">Guardar</button>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeEditVehicleModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#E86C1F] hover:bg-orange-600 text-xs font-semibold text-white shadow-sm">Guardar Alterações</button>
         </div>
       </form>
     </div>
@@ -1584,6 +1598,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="navigate('dashboard')" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">← Voltar</button>
               ${isClientUser() ? '' : `
+              <button type="button" onclick="openEditVehicleModal('${vehicle.id}')" class="px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-semibold text-sky-700 transition">✏️ Editar Viatura</button>
               <button type="button" onclick="requestDeleteVehicle('${vehicle.id}')" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-600 transition">🗑️ Apagar Viatura</button>
               <button type="button" onclick="createQuoteForVehicle('${vehicle.id}')" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-sm">+ Novo Orçamento</button>
               `}
@@ -2230,10 +2245,82 @@
       document.getElementById('new-vehicle-modal')?.classList.add('hidden');
     }
 
-    function findExistingVehicleByPlate(plateStr) {
-      const target = normalizePlate(plateStr);
-      if (!target) return null;
-      return state.vehicles.find(v => normalizePlate(v.plate) === target) || null;
+    function openEditVehicleModal(vehicleId) {
+      if (!isAdminUser()) return;
+      const v = (state.vehicles || []).find(x => x.id === vehicleId);
+      if (!v) return;
+
+      document.getElementById('ev-id').value = v.id;
+      document.getElementById('ev-plate').value = v.plate || '';
+      document.getElementById('ev-make').value = v.make || '';
+      document.getElementById('ev-model').value = v.model || '';
+      document.getElementById('ev-year').value = v.year || '';
+      document.getElementById('ev-vin').value = v.vin || '';
+      document.getElementById('ev-client').value = v.clientName || '';
+      document.getElementById('ev-phone').value = v.clientPhone || '';
+
+      const datalist = document.getElementById('clients-datalist');
+      if (datalist) {
+        const knownClients = new Set(['JC', 'AP']);
+        (state.users || []).forEach(u => {
+          if (u.role === 'client') {
+            if (u.clientKey) knownClients.add(u.clientKey.toUpperCase());
+            if (u.username) knownClients.add(u.username.toUpperCase());
+          }
+        });
+        (state.vehicles || []).forEach(veh => {
+          if (veh.clientName && veh.clientName.trim()) {
+            knownClients.add(veh.clientName.trim());
+          }
+        });
+        datalist.innerHTML = Array.from(knownClients)
+          .sort()
+          .map(c => `<option value="${escapeAttr(c)}"></option>`)
+          .join('');
+      }
+
+      document.getElementById('edit-vehicle-modal')?.classList.remove('hidden');
+      setTimeout(() => document.getElementById('ev-client')?.focus(), 50);
+    }
+
+    function closeEditVehicleModal() {
+      document.getElementById('edit-vehicle-modal')?.classList.add('hidden');
+    }
+
+    function submitEditVehicle(e) {
+      e.preventDefault();
+      if (!isAdminUser()) return;
+      const id = document.getElementById('ev-id').value;
+      const v = (state.vehicles || []).find(x => x.id === id);
+      if (!v) return;
+
+      const newPlate = formatPlate(document.getElementById('ev-plate').value);
+      const conflict = (state.vehicles || []).find(x => x.id !== id && normalizePlate(x.plate) === normalizePlate(newPlate));
+      if (conflict) {
+        showToast(`Já existe outra viatura com a matrícula ${conflict.plate}!`);
+        return;
+      }
+
+      const newClientName = document.getElementById('ev-client').value.trim();
+      v.plate = newPlate;
+      v.make = document.getElementById('ev-make').value.trim().toUpperCase();
+      v.model = document.getElementById('ev-model').value.trim();
+      v.year = document.getElementById('ev-year').value.trim();
+      v.vin = document.getElementById('ev-vin').value.trim().toUpperCase();
+      v.clientName = newClientName;
+      v.clientPhone = document.getElementById('ev-phone').value.trim();
+      v.updatedAt = new Date().toISOString();
+
+      (state.quotes || []).forEach(q => {
+        if (q.vehicleId === id) {
+          q.clientName = newClientName;
+        }
+      });
+
+      saveState();
+      closeEditVehicleModal();
+      renderAll();
+      showToast(`Viatura ${v.plate} atualizada${newClientName ? ` (Cliente: ${newClientName})` : ''}!`);
     }
 
     function checkDuplicatePlateInput(rawVal) {
@@ -2751,6 +2838,7 @@
       }
       if (e.key === 'Escape') {
         closeNewVehicleModal();
+        closeEditVehicleModal();
         closeCompanyModal();
         closeWhatsappConfigModal();
         closeCloudModal();
